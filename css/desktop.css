@@ -211,13 +211,12 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 .window[hidden] { display: none; }
 .window:not(.focused) { box-shadow: 0 12px 34px rgba(36, 36, 42, .18); }
 .window.dragging { user-select: none; cursor: grabbing; }
-.window.maximized {
-  left: 8px !important;
-  top: 8px !important;
-  width: calc(100% - 16px) !important;
-  height: calc(100% - 16px) !important;
-  resize: none;
-}
+.window:focus { outline: none; }
+.window.leaving { pointer-events: none; }   /* closing/minimizing animation */
+/* The window manager (js/windows.js) sets the size and position inline. */
+.window.maximized { resize: none; border-radius: 10px; }
+.window.morphing { transition: left .24s ease, top .24s ease, width .24s ease, height .24s ease; }
+.window.maximized .titlebar, .window.dragging .titlebar { cursor: default; }
 
 /* Retro title bar: lavender with classic pinstripes behind the title. */
 .titlebar {
@@ -231,7 +230,8 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   background: var(--lavender);
   border-bottom: 1px solid rgba(36, 36, 42, .14);
   cursor: grab;
-  touch-action: none;
+  touch-action: none;        /* drags with touch don't scroll the page */
+  user-select: none;         /* dragging the bar never selects text */
 }
 .titlebar::before {
   content: "";
@@ -271,9 +271,11 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   cursor: default;
   position: relative;
 }
+/* Invisible larger hit area so the small dots are easy to click/tap. */
+.tl::before { content: ""; position: absolute; inset: -5px -4px; }
 .tl.close { background: #ee6a5f; }
 .tl.min   { background: #f5bf4f; }
-.tl.zoom  { background: #62c554; }
+.tl.max   { background: #62c554; }
 .window:not(.focused) .tl { background: #cfcfd8; }
 /* Show the little symbols when hovering the group, like macOS. */
 .tl::after {
@@ -289,11 +291,11 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 }
 .tl.close::after { content: "×"; }
 .tl.min::after   { content: "−"; }
-.tl.zoom::after  { content: "+"; }
+.tl.max::after   { content: "+"; }
 .traffic:hover .tl::after, .tl:focus-visible::after { opacity: 1; }
 .window:not(.focused) .traffic:hover .tl.close { background: #ee6a5f; }
 .window:not(.focused) .traffic:hover .tl.min   { background: #f5bf4f; }
-.window:not(.focused) .traffic:hover .tl.zoom  { background: #62c554; }
+.window:not(.focused) .traffic:hover .tl.max   { background: #62c554; }
 
 .window-toolbar {
   flex: none;
@@ -402,6 +404,8 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 }
 .dock-item.running .dock-dot { opacity: .55; }
 .dock-item.active .dock-dot { opacity: 1; background: var(--ink); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .7); }
+/* Every window of the app is minimized: hollow dot. */
+.dock-item.all-minimized .dock-dot { opacity: .8; background: transparent; box-shadow: inset 0 0 0 1px var(--ink); width: 5px; height: 5px; }
 
 .dock-item.bouncing .dock-btn { animation: dock-bounce .7s ease-out; }
 @keyframes dock-bounce {
@@ -441,16 +445,26 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 @media (max-width: 700px) {
   :root { --dock-space: 74px; }
 
-  /* Windows become full-size cards instead of floating. */
-  .window,
-  .window.maximized {
+  /* Windows become near-fullscreen cards instead of floating
+     (overrides the inline size/position set by the window manager). */
+  .window {
     left: 6px !important;
     top: 6px !important;
     width: calc(100% - 12px) !important;
     height: calc(100% - 12px) !important;
+    min-width: 0;
     resize: none;
   }
-  .titlebar { cursor: default; }
+  .window.morphing { transition: none; }
+
+  /* Taller title bar with bigger, touch-friendly buttons. */
+  .titlebar { height: 44px; cursor: default; }
+  .titlebar::before { left: 112px; top: 15px; bottom: 15px; }
+  .traffic { gap: 14px; left: 14px; }
+  .tl { width: 18px; height: 18px; }
+  .tl::before { inset: -10px -7px; }   /* ≈ 32–38px touch target */
+  .tl::after { font-size: 13px; opacity: 1; }
+  .title { max-width: calc(100% - 230px); }
 
   .desktop-icons {
     left: 10px;

@@ -37,7 +37,8 @@ The site looks like a little computer desktop (menu bar, icons, windows, Dock). 
 | `index.html` | The page structure: menu bar, windows, the New Post form |
 | `css/desktop.css` | Colors, wallpaper, menu bar, icons, windows, Dock |
 | `css/apps.css` | What's inside windows: post cards, the form |
-| `js/desktop.js` | Opening, dragging and closing windows; menus; the Dock |
+| `js/desktop.js` | Which app opens what; desktop icons; menus; the Dock |
+| `js/windows.js` | The window manager: dragging, focusing, minimizing, maximizing, closing |
 | `js/render.js` | How one post card is built |
 | `js/app.js` | Loading posts, posting, liking, live updates |
 | `js/db.js` | **DATABASE**: everything that talks to Supabase |

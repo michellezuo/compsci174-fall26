@@ -1,34 +1,100 @@
-// The desktop: menu bar, desktop icons, floating windows and the Dock.
+// The desktop: menu bar, desktop icons, the Dock, and which app opens what.
+// Window behavior (drag, focus, minimize, …) lives in windows.js.
 // No database code here — see db.js for that.
 import { ICONS } from "./icons.js";
+import { WindowManager } from "./windows.js";
 
 // ---------- App registry ----------
 // `placeholder` apps get a "coming soon" window for now.
 export const APPS = [
-  { id: "finder",       name: "Finder",       title: "Showcase Wall" },
-  { id: "newpost",      name: "New Post",     title: "New Post" },
+  { id: "finder",       name: "Finder" },
+  { id: "newpost",      name: "New Post" },
   { id: "contributors", name: "Contributors", placeholder: "See everyone who has shared work on the wall." },
   { id: "favorites",    name: "Favorites",    placeholder: "Keep a collection of the posts you love most." },
   { id: "photos",       name: "Photos",       placeholder: "Browse every image post as a gallery." },
   { id: "terminal",     name: "Terminal",     placeholder: "A playful command line for exploring the wall." },
   { id: "settings",     name: "Settings",     placeholder: "Wallpapers, themes and other preferences." },
-  { id: "help",         name: "Help",         title: "About Class Showcase", hidden: true },
+  { id: "help",         name: "Help",         hidden: true },
 ];
 const APP = Object.fromEntries(APPS.map((a) => [a.id, a]));
 
 const desktop = document.getElementById("desktop");
-const mobile = matchMedia("(max-width: 700px)");
-const windows = {};          // id -> { el, open, minimized, placed }
 const actions = {};          // name -> function, used by menu items
-let zTop = 10;
-let focusedId = null;
+
+export const wm = new WindowManager({
+  layer: document.getElementById("windows"),
+  bounds: desktop,
+  template: document.getElementById("window-template"),
+  dockTarget: (appId) => document.querySelector(`.dock-item[data-app="${appId}"] .dock-btn`),
+  onChange: () => { updateDock(); updateMenuApp(); },
+});
+
+// Default size/position for each app's first window (desktop sizes).
+function defaultRect(appId) {
+  const W = desktop.clientWidth, H = desktop.clientHeight;
+  const iconsW = 120; // keep the right-hand icon column visible
+  if (appId === "finder") {
+    const width = Math.max(420, Math.min(760, W - iconsW - 380));
+    return { x: 28, y: 20, width, height: Math.min(620, H - 40) };
+  }
+  if (appId === "newpost") {
+    return { x: Math.max(40, W - iconsW - 364), y: 44, width: 340, height: Math.min(580, H - 40) };
+  }
+  if (appId === "help") {
+    const width = 460, height = Math.min(470, H - 40);
+    return { x: (W - width) / 2, y: Math.max(20, (H - height) / 3), width, height };
+  }
+  return { width: 400, height: 330 };  // other apps cascade
+}
 
 export function registerAction(name, fn) { actions[name] = fn; }
 
 export function runAction(action) {
   const [name, arg] = action.split(":");
-  if (name === "open") return openApp(arg);
+  if (name === "open") return launchApp(arg);
   actions[name]?.(arg);
+}
+
+/**
+ * Open any window by id — e.g. later, one window per post:
+ *   openWindow("post:17", { appId: "finder", title: "My post", content: node })
+ * Opening an id that's already open just focuses it.
+ */
+export function openWindow(id, opts) { return wm.open(id, opts); }
+
+// ---------- Launching apps (icons, Dock, menus) ----------
+// Re-use what's already open instead of creating duplicates:
+//  • no windows yet          → open the app's main window
+//  • app already in front    → bring back its most recently minimized window
+//  • visible windows         → focus the front-most one
+//  • only minimized windows  → restore the most recently minimized one
+export function launchApp(appId) {
+  const wins = wm.windowsOf(appId);
+  if (wins.length === 0) return openMainWindow(appId);
+
+  const visible = wins.filter((w) => !w.minimized);
+  const minimized = wins.filter((w) => w.minimized).sort((a, b) => b.minimizedAt - a.minimizedAt);
+  if (visible.length && wm.focused?.appId === appId && minimized.length) return wm.restore(minimized[0].id);
+  if (visible.length) return wm.focus(visible[0].id);
+  return wm.restore(minimized[0].id);
+}
+
+function openMainWindow(appId) {
+  const app = APP[appId];
+  if (!app) return;
+  const rect = wm.get(appId)?.placed ? undefined : defaultRect(appId);
+  if (app.placeholder) {
+    return wm.open(appId, { appId, title: app.name, content: placeholderContent(app), className: "placeholder", rect });
+  }
+  return wm.open(appId, { rect });   // finder / newpost / help live in index.html
+}
+
+function placeholderContent(app) {
+  const frag = document.getElementById("placeholder-content").content.cloneNode(true);
+  frag.querySelector(".placeholder-icon").innerHTML = ICONS[app.id];   // fixed SVG string
+  frag.querySelector(".placeholder-name").textContent = app.name;
+  frag.querySelector(".placeholder-text").textContent = app.placeholder;
+  return frag;
 }
 
 // ---------- Notifications (top-right toast) ----------
@@ -41,163 +107,6 @@ export function notify(text) {
   box.append(toast);
   setTimeout(() => toast.classList.add("leaving"), 2600);
   setTimeout(() => toast.remove(), 3000);
-}
-
-// ---------- Windows ----------
-function desktopSize() {
-  return { W: desktop.clientWidth, H: desktop.clientHeight };
-}
-
-// Default position and size for each window, based on the desktop size.
-function placeDefault(id) {
-  const { el } = windows[id];
-  const { W, H } = desktopSize();
-  const iconsW = 120; // keep the right-hand icon column visible
-  let w, h, x, y;
-  if (id === "finder") {
-    w = Math.min(760, W - iconsW - 380); w = Math.max(w, 420);
-    h = Math.min(620, H - 40);
-    x = 28; y = 20;
-  } else if (id === "newpost") {
-    w = 340; h = Math.min(580, H - 40);
-    x = Math.max(40, W - iconsW - w - 24); y = 44;
-  } else if (id === "help") {
-    w = 460; h = Math.min(470, H - 40);
-    x = (W - w) / 2; y = Math.max(20, (H - h) / 3);
-  } else {
-    const n = APPS.findIndex((a) => a.id === id);
-    w = 400; h = 330;
-    x = 150 + n * 30; y = 50 + n * 26;
-  }
-  Object.assign(el.style, { width: `${w}px`, height: `${h}px` });
-  setPos(el, x, y);
-  windows[id].placed = true;
-}
-
-// Move a window, keeping its title bar reachable.
-function setPos(el, x, y) {
-  const { W, H } = desktopSize();
-  const minX = -(el.offsetWidth - 100);
-  x = Math.min(Math.max(x, minX), W - 100);
-  y = Math.min(Math.max(y, 0), H - 40);
-  el.style.left = `${Math.round(x)}px`;
-  el.style.top = `${Math.round(y)}px`;
-}
-
-function isVisible(id) {
-  const w = windows[id];
-  return w && w.open && !w.minimized;
-}
-
-export function openApp(id) {
-  const w = windows[id];
-  if (!w) return;
-  const launching = !w.open;
-  w.open = true;
-  w.minimized = false;
-  w.el.hidden = false;
-  if (!w.placed) placeDefault(id);
-  focusApp(id);
-  if (launching) bounce(id);
-  updateDock();
-}
-
-function closeApp(id) {
-  const w = windows[id];
-  if (!w || !w.open) return;
-  w.open = false;
-  w.minimized = false;
-  w.el.hidden = true;
-  w.el.classList.remove("maximized");
-  focusTopmost();
-  updateDock();
-}
-
-function minimizeApp(id) {
-  const w = windows[id];
-  if (!w || !w.open) return;
-  w.minimized = true;
-  w.el.hidden = true;
-  focusTopmost();
-  updateDock();
-}
-
-function toggleZoom(id) {
-  windows[id].el.classList.toggle("maximized");
-  focusApp(id);
-}
-
-function focusApp(id) {
-  focusedId = id;
-  for (const [key, w] of Object.entries(windows)) {
-    w.el.classList.toggle("focused", key === id);
-  }
-  if (id) windows[id].el.style.zIndex = ++zTop;
-  document.getElementById("active-app").textContent = id ? APP[id].name : "Desktop";
-  updateDock();
-}
-
-function focusTopmost() {
-  const visible = Object.keys(windows).filter(isVisible);
-  visible.sort((a, b) => (+windows[b].el.style.zIndex || 0) - (+windows[a].el.style.zIndex || 0));
-  focusApp(visible[0] ?? null);
-}
-
-function arrangeWindows() {
-  for (const [id, w] of Object.entries(windows)) {
-    w.el.classList.remove("maximized");
-    if (w.open) placeDefault(id); else w.placed = false;
-  }
-}
-
-function wireWindow(el) {
-  const id = el.dataset.app;
-  windows[id] = { el, open: false, minimized: false, placed: false };
-
-  el.addEventListener("pointerdown", () => { if (focusedId !== id) focusApp(id); });
-  el.querySelector(".tl.close").addEventListener("click", () => closeApp(id));
-  el.querySelector(".tl.min").addEventListener("click", () => minimizeApp(id));
-  el.querySelector(".tl.zoom").addEventListener("click", () => toggleZoom(id));
-
-  // Drag by the title bar (not on phones, not while maximized).
-  const bar = el.querySelector(".titlebar");
-  bar.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) toggleZoom(id); });
-  bar.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.target.closest("button") || mobile.matches || el.classList.contains("maximized")) return;
-    e.preventDefault();
-    const startX = e.clientX, startY = e.clientY;
-    const ox = el.offsetLeft, oy = el.offsetTop;
-    bar.setPointerCapture(e.pointerId);
-    el.classList.add("dragging");
-    const move = (ev) => setPos(el, ox + ev.clientX - startX, oy + ev.clientY - startY);
-    const up = () => {
-      el.classList.remove("dragging");
-      bar.removeEventListener("pointermove", move);
-      bar.removeEventListener("pointerup", up);
-      bar.removeEventListener("pointercancel", up);
-    };
-    bar.addEventListener("pointermove", move);
-    bar.addEventListener("pointerup", up);
-    bar.addEventListener("pointercancel", up);
-  });
-}
-
-// Placeholder windows are cloned from <template id="placeholder-template">.
-function buildPlaceholderWindows() {
-  const tpl = document.getElementById("placeholder-template");
-  const layer = document.getElementById("windows");
-  for (const app of APPS.filter((a) => a.placeholder)) {
-    const el = tpl.content.firstElementChild.cloneNode(true);
-    el.dataset.app = app.id;
-    el.id = `win-${app.id}`;
-    el.setAttribute("aria-labelledby", `win-${app.id}-title`);
-    el.querySelector(".title").id = `win-${app.id}-title`;
-    el.querySelector(".title").textContent = app.name;
-    el.querySelector(".placeholder-icon").innerHTML = ICONS[app.id];
-    el.querySelector(".placeholder-name").textContent = app.name;
-    el.querySelector(".placeholder-text").textContent = app.placeholder;
-    layer.append(el);
-  }
 }
 
 // ---------- Desktop icons ----------
@@ -223,11 +132,11 @@ function buildDesktopIcons() {
     btn.addEventListener("click", (e) => {
       selectIcon(btn);
       // Touch screens have no double-click: a single tap opens.
-      if (e.pointerType === "touch" || matchMedia("(hover: none)").matches) openApp(app.id);
+      if (e.pointerType === "touch" || matchMedia("(hover: none)").matches) launchApp(app.id);
     });
-    btn.addEventListener("dblclick", () => openApp(app.id));
+    btn.addEventListener("dblclick", () => launchApp(app.id));
     btn.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openApp(app.id); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); launchApp(app.id); }
     });
   }
   // Clicking empty desktop clears the selection.
@@ -264,22 +173,36 @@ function buildDock() {
     btn.append(img);
     li.append(label, btn, dot);
     list.append(li);
-    btn.addEventListener("click", () => openApp(app.id));
+    btn.addEventListener("click", () => {
+      if (wm.windowsOf(app.id).length === 0) bounce(li);
+      launchApp(app.id);
+    });
   }
 }
 
+// Dot = app has open windows; strong dot = app in front;
+// hollow dot = every window of that app is minimized.
 function updateDock() {
+  const activeApp = wm.focused?.appId ?? null;
   document.querySelectorAll(".dock-item").forEach((li) => {
-    const w = windows[li.dataset.app];
-    li.classList.toggle("running", !!w?.open);
-    li.classList.toggle("active", li.dataset.app === focusedId);
-    li.querySelector(".dock-btn").setAttribute("aria-pressed", String(!!w?.open));
+    const wins = wm.windowsOf(li.dataset.app);
+    const running = wins.length > 0;
+    li.classList.toggle("running", running);
+    li.classList.toggle("active", li.dataset.app === activeApp);
+    li.classList.toggle("all-minimized", running && wins.every((w) => w.minimized));
+    const btn = li.querySelector(".dock-btn");
+    const name = APP[li.dataset.app].name;
+    btn.setAttribute("aria-label", !running ? name
+      : wins.every((w) => w.minimized) ? `${name} (minimized)` : `${name} (open)`);
   });
 }
 
-function bounce(id) {
-  const li = document.querySelector(`.dock-item[data-app="${id}"]`);
-  if (!li) return;
+function updateMenuApp() {
+  const appId = wm.focused?.appId;
+  document.getElementById("active-app").textContent = appId ? APP[appId]?.name ?? "" : "Desktop";
+}
+
+function bounce(li) {
   li.classList.remove("bouncing");
   void li.offsetWidth; // restart the animation
   li.classList.add("bouncing");
@@ -350,17 +273,21 @@ export function initDesktop() {
   document.getElementById("wifi").innerHTML = ICONS.wifi;
   document.getElementById("battery").innerHTML = ICONS.battery;
 
-  buildPlaceholderWindows();
-  document.querySelectorAll(".window").forEach(wireWindow);
+  // Windows that are written in index.html (they hold the form and the wall).
+  for (const el of document.querySelectorAll("#windows > .window[data-app]")) {
+    wm.adopt(el, { id: el.dataset.app, appId: el.dataset.app });
+  }
+
   buildDesktopIcons();
   buildDock();
   initMenus();
   startClock();
   initOverlay();
 
-  registerAction("close-window", () => focusedId && closeApp(focusedId));
-  registerAction("minimize-window", () => focusedId && minimizeApp(focusedId));
-  registerAction("arrange", arrangeWindows);
+  registerAction("close-window", () => wm.focusedId && wm.close(wm.focusedId));
+  registerAction("minimize-window", () => wm.focusedId && wm.minimize(wm.focusedId));
+  registerAction("maximize-window", () => wm.focusedId && wm.toggleMaximize(wm.focusedId));
+  registerAction("arrange", () => wm.arrange((win) => (win.id === win.appId ? defaultRect(win.appId) : {})));
   registerAction("copy-link", async () => {
     try {
       await navigator.clipboard.writeText(location.href);
@@ -370,12 +297,7 @@ export function initDesktop() {
     }
   });
 
-  // Keep windows on screen when the browser is resized.
-  addEventListener("resize", () => {
-    for (const w of Object.values(windows)) if (w.placed) setPos(w.el, w.el.offsetLeft, w.el.offsetTop);
-  });
-
   // Start with the wall open; on wider screens, the New Post window too.
-  if (!mobile.matches) openApp("newpost");
-  openApp("finder");
+  if (!matchMedia("(max-width: 700px)").matches) openMainWindow("newpost");
+  openMainWindow("finder");
 }

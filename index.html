@@ -39,6 +39,7 @@
           <li><button type="button" role="menuitem" data-action="open:finder">Open Showcase Wall</button></li>
           <li class="sep" role="separator"></li>
           <li><button type="button" role="menuitem" data-action="minimize-window">Minimize Window</button></li>
+          <li><button type="button" role="menuitem" data-action="maximize-window">Maximize / Restore Window</button></li>
           <li><button type="button" role="menuitem" data-action="close-window">Close Window</button></li>
         </ul>
       </div>
@@ -91,7 +92,7 @@
           <div class="traffic">
             <button type="button" class="tl close" aria-label="Close"></button>
             <button type="button" class="tl min" aria-label="Minimize"></button>
-            <button type="button" class="tl zoom" aria-label="Zoom"></button>
+            <button type="button" class="tl max" aria-label="Maximize"></button>
           </div>
           <!-- TRY: make this your own title -->
           <h1 class="title" id="win-finder-title">Michelle's Ver. Class Showcase Wall</h1>
@@ -113,7 +114,7 @@
           <div class="traffic">
             <button type="button" class="tl close" aria-label="Close"></button>
             <button type="button" class="tl min" aria-label="Minimize"></button>
-            <button type="button" class="tl zoom" aria-label="Zoom"></button>
+            <button type="button" class="tl max" aria-label="Maximize"></button>
           </div>
           <h2 class="title" id="win-newpost-title">New Post</h2>
         </header>
@@ -156,7 +157,7 @@
           <div class="traffic">
             <button type="button" class="tl close" aria-label="Close"></button>
             <button type="button" class="tl min" aria-label="Minimize"></button>
-            <button type="button" class="tl zoom" aria-label="Zoom"></button>
+            <button type="button" class="tl max" aria-label="Maximize"></button>
           </div>
           <h2 class="title" id="win-help-title">About Class Showcase</h2>
         </header>
@@ -168,7 +169,7 @@
             <li><strong>Double-click</strong> a desktop icon (or tap it on a phone) to open an app.</li>
             <li><strong>Click</strong> an icon in the Dock to open or bring back a window.</li>
             <li><strong>Drag</strong> a window by its title bar; drag its bottom-right corner to resize.</li>
-            <li>The traffic lights close, minimize and zoom a window.</li>
+            <li>The red, yellow and green buttons close, minimize and maximize a window. Double-click a title bar to maximize too.</li>
           </ul>
           <h3>Be kind</h3>
           <p>This wall is public. Use first names only, and don't post anything you wouldn't put on a classroom wall.</p>
@@ -178,24 +179,27 @@
     </div>
   </main>
 
-  <!-- Placeholder window used for apps that are coming in a later stage -->
-  <template id="placeholder-template">
+  <!-- Blank window. js/windows.js copies this for every window it creates. -->
+  <template id="window-template">
     <section class="window" role="dialog" hidden>
       <header class="titlebar">
         <div class="traffic">
           <button type="button" class="tl close" aria-label="Close"></button>
           <button type="button" class="tl min" aria-label="Minimize"></button>
-          <button type="button" class="tl zoom" aria-label="Zoom"></button>
+          <button type="button" class="tl max" aria-label="Maximize"></button>
         </div>
         <h2 class="title"></h2>
       </header>
-      <div class="window-body placeholder">
-        <span class="placeholder-icon"></span>
-        <h3 class="placeholder-name"></h3>
-        <p class="placeholder-text"></p>
-        <span class="pill">Coming soon</span>
-      </div>
+      <div class="window-body"></div>
     </section>
+  </template>
+
+  <!-- Inside of a "coming soon" app window -->
+  <template id="placeholder-content">
+    <span class="placeholder-icon"></span>
+    <h3 class="placeholder-name"></h3>
+    <p class="placeholder-text"></p>
+    <span class="pill">Coming soon</span>
   </template>
 
   <!-- =====================================================================
