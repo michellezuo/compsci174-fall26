@@ -13,6 +13,7 @@ import { safeLink, looksLikeImage } from "./render.js";
 import { fileIcon, GLYPHS, KIND_COLORS } from "./icons.js";
 import { wm, launchApp } from "./desktop.js";
 import { openPostWindow } from "./postwindow.js";
+import { isFavorite, toggleFavorite, favoriteIds, onFavoritesChange } from "./favorites.js";
 
 // DATABASE: these `value`s are what the database stores. Only labels may change.
 export const KINDS = [
@@ -78,7 +79,6 @@ const state = {
   selectedId: null,
 };
 const freshUntil = new Map();   // post id -> time its "New" badge expires
-let favorites = new Set(readJSON("showcase-favorites", []));
 let onLike = () => {};
 let renderQueued = false;
 
@@ -92,9 +92,6 @@ function readPref(key, fallback) {
 }
 function writePref(key, value) {
   try { localStorage.setItem(key, value); } catch { /* storage blocked: fine */ }
-}
-function readJSON(key, fallback) {
-  try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : fallback; } catch { return fallback; }
 }
 
 function el(tag, className, text) {
@@ -161,7 +158,7 @@ function scopeList(scope) {
   const all = [...posts.values()];
   if (scope === "recent") return all.sort(byNewest).slice(0, RECENT_N);
   if (scope === "popular") return all.filter((p) => p.likes > 0).sort(comparator({ key: "likes", dir: "desc" })).slice(0, POPULAR_N);
-  if (scope === "favorites") return all.filter((p) => favorites.has(p.id));
+  if (scope === "favorites") { const ids = favoriteIds(); return all.filter((p) => ids.has(p.id)); }
   return all;
 }
 
@@ -240,7 +237,7 @@ function likeButton(p) {
 }
 
 function favButton(p) {
-  const on = favorites.has(p.id);
+  const on = isFavorite(p.id);
   const b = el("button", "f-fav" + (on ? " on" : ""));
   b.type = "button";
   b.dataset.action = "fav";
@@ -716,11 +713,6 @@ function setView(view) {
   writePref("showcase-finder-view", view);
   changed();
 }
-function toggleFavorite(id) {
-  if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
-  try { localStorage.setItem("showcase-favorites", JSON.stringify([...favorites])); } catch { /* keep in memory */ }
-  scheduleRender();
-}
 
 // Find the post id from a data-id string (ids are numbers in this database).
 function idFrom(str) {
@@ -737,6 +729,14 @@ function openItem(item) {
     item.classList.add("selected");
   }
   openPostWindow(id);
+}
+
+/** Open Finder showing one category (used by Photos). */
+export function showInFinder({ kind }) {
+  const win = wm.get("finder");
+  if (win?.open) wm.open("finder"); else launchApp("finder");
+  state.kinds = new Set(kind ? [kind] : []);
+  setScope("all");
 }
 
 /** Open Finder (if needed) and put the cursor in its search box. */
@@ -846,12 +846,9 @@ export function initFinder({ onLike: likeHandler }) {
       setTimeout(scheduleRender, NEW_BADGE_MS + 50);
     }
     if (change.type === "reset" || change.type === "remove") panelBuiltFor = null;
-    // A deleted post can't stay in Favorites.
-    if (change.type === "remove" && favorites.delete(change.id)) {
-      try { localStorage.setItem("showcase-favorites", JSON.stringify([...favorites])); } catch { /* memory only */ }
-    }
     scheduleRender();
   });
+  onFavoritesChange(scheduleRender);   // stars toggled in post windows / Favorites app
 
   render();
 }

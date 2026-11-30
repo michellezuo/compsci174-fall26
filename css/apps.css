@@ -332,3 +332,23 @@
 @media (pointer: coarse) {
   .pv-tool, .pv-save, .pv-delete-confirm { height: 40px; }
 }
+
+/* Post window bookmark (private) */
+.pv-fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.pv-fav svg { width: 15px; height: 15px; }
+.pv-fav:hover { background: var(--window); border-color: #d6d7e3; color: var(--ink); }
+.pv-fav.on { color: #c98a1c; }
+@media (pointer: coarse) { .pv-fav { height: 40px; } }

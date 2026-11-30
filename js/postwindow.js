@@ -18,6 +18,7 @@ import { fileIcon, GLYPHS, KIND_COLORS } from "./icons.js";
 import { wm, notify } from "./desktop.js";
 import { updatePostRpc, deletePostRpc, isMissingFunction } from "./db.js";
 import { getEditKey, saveEditKey, forgetEditKey, looksLikeEditKey, editingAvailable } from "./ownership.js";
+import { isFavorite, toggleFavorite, onFavoritesChange } from "./favorites.js";
 
 // DATABASE: keys are the stored category values; only labels may change.
 const KINDS = [
@@ -88,6 +89,8 @@ function build(post) {
   likeBtn.innerHTML = GLYPHS.heart;          // fixed icon
   likeBtn.append(el("span", null, "Like"));
   const likeCount = el("span", "pv-like-count");
+  // Bookmark (private, this browser) — separate from the shared Like.
+  const favBtn = button("pv-fav");
   const owner = el("div", "pv-owner");
   owner.hidden = true;
   const editBtn = button("pv-tool", "Edit");
@@ -99,13 +102,13 @@ function build(post) {
   keyLink.hidden = true;
   const status = el("p", "pv-status");
   status.setAttribute("role", "status");
-  footer.append(likeBtn, likeCount, owner, keyLink, status);
+  footer.append(likeBtn, likeCount, favBtn, owner, keyLink, status);
 
   root.append(view, footer);
 
   const refs = {
     postId: post.id, root, view, footer, icon, kind, title, author, time, edited, media, body, linkBox,
-    likeBtn, likeCount, owner, editBtn, deleteBtn, copyKeyBtn, keyLink, status, shownLink: undefined, editor: null,
+    likeBtn, likeCount, favBtn, owner, editBtn, deleteBtn, copyKeyBtn, keyLink, status, shownLink: undefined, editor: null,
   };
 
   likeBtn.addEventListener("click", async () => {
@@ -126,10 +129,21 @@ function build(post) {
     }
   });
   keyLink.addEventListener("click", () => askForKey(refs));
+  favBtn.addEventListener("click", () => toggleFavorite(refs.postId));
+  renderFav(refs);
 
   update(refs, post);
   renderOwner(refs);
   return refs;
+}
+
+function renderFav(refs) {
+  const on = isFavorite(refs.postId);
+  refs.favBtn.classList.toggle("on", on);
+  refs.favBtn.setAttribute("aria-pressed", String(on));
+  refs.favBtn.title = on ? "Remove from your Favorites (only you see these)" : "Add to your Favorites (only you see these)";
+  refs.favBtn.innerHTML = on ? GLYPHS.starFill : GLYPHS.star;          // fixed icon
+  refs.favBtn.append(el("span", null, on ? "Favorited" : "Favorite"));
 }
 
 function setStatus(refs, text, isError = false) {
@@ -509,6 +523,7 @@ export function openPostWindow(postId) {
 
 export function initPostWindows({ onLike }) {
   likeHandler = onLike;
+  onFavoritesChange(() => { for (const { refs } of open.values()) renderFav(refs); });
 
   onPostsChange((change) => {
     for (const [postId, entry] of open) {

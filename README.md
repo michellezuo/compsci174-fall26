@@ -45,6 +45,12 @@ The site looks like a little computer desktop (menu bar, icons, windows, Dock). 
 | `js/app.js` | Loading posts, posting, liking, live updates |
 | `js/store.js` | The loaded posts, shared by every app (filled only from the database) |
 | `js/finder.js` | Finder: search, filters, sorting, grid/list views (all in the browser, no extra database requests) |
+| `js/contributors.js` | Contributors app and profile windows (grouped by the typed name, not verified people) |
+| `js/favorites.js` | Your private bookmarks, saved in this browser (separate from Likes) |
+| `js/favoritesapp.js` | The Favorites app window |
+| `js/photos.js` | Photos gallery: image posts with a direct https image link, plus a viewer |
+| `js/ui.js` | Small shared helpers (initials avatars, dates, safe image check) |
+| `css/collections.css` | Styles for Contributors, Favorites and Photos |
 | `js/db.js` | **DATABASE**: everything that talks to Supabase |
 | `js/ownership.js` | Edit keys: how your browser proves a post is yours |
 | `supabase/migrations/` | **DATABASE** changes an admin applies by hand (see `docs/POST_EDITING.md`) |

@@ -5,6 +5,9 @@ import { generateEditKey, saveEditKey, markEditingAvailable } from "./ownership.
 import { initDesktop, registerAction, notify } from "./desktop.js";
 import { initFinder } from "./finder.js";
 import { initPostWindows } from "./postwindow.js";
+import { initContributors } from "./contributors.js";
+import { initFavoritesApp } from "./favoritesapp.js";
+import { initPhotos } from "./photos.js";
 import * as store from "./store.js";
 
 initDesktop();
@@ -15,6 +18,9 @@ initFinder({
   },
 });
 initPostWindows({ onLike: likePost });   // post windows show errors inline
+initContributors();
+initFavoritesApp();
+initPhotos();
 
 const form = document.getElementById("post-form");
 const statusEl = document.getElementById("status");

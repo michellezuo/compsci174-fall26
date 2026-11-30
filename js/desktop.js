@@ -5,13 +5,14 @@ import { ICONS } from "./icons.js";
 import { WindowManager } from "./windows.js";
 
 // ---------- App registry ----------
-// `placeholder` apps get a "coming soon" window for now.
+// Apps either live in index.html (finder, newpost, help), register their own
+// window content with registerApp(), or get a "coming soon" placeholder.
 export const APPS = [
   { id: "finder",       name: "Finder" },
   { id: "newpost",      name: "New Post" },
-  { id: "contributors", name: "Contributors", placeholder: "See everyone who has shared work on the wall." },
-  { id: "favorites",    name: "Favorites",    placeholder: "Keep a collection of the posts you love most." },
-  { id: "photos",       name: "Photos",       placeholder: "Browse every image post as a gallery." },
+  { id: "contributors", name: "Contributors" },
+  { id: "favorites",    name: "Favorites" },
+  { id: "photos",       name: "Photos" },
   { id: "terminal",     name: "Terminal",     placeholder: "A playful command line for exploring the wall." },
   { id: "settings",     name: "Settings",     placeholder: "Wallpapers, themes and other preferences." },
   { id: "help",         name: "Help",         hidden: true },
@@ -49,6 +50,10 @@ function defaultRect(appId) {
 
 export function registerAction(name, fn) { actions[name] = fn; }
 
+// Apps built in their own module: registerApp("photos", { build: () => node, rect, className })
+const registered = {};
+export function registerApp(appId, spec) { registered[appId] = spec; }
+
 export function runAction(action) {
   const [name, arg] = action.split(":");
   if (name === "open") return launchApp(arg);
@@ -82,7 +87,11 @@ export function launchApp(appId) {
 function openMainWindow(appId) {
   const app = APP[appId];
   if (!app) return;
-  const rect = wm.get(appId)?.placed ? undefined : defaultRect(appId);
+  const rect = wm.get(appId)?.placed ? undefined : (registered[appId]?.rect ?? defaultRect(appId));
+  if (registered[appId]) {
+    const spec = registered[appId];
+    return wm.open(appId, { appId, title: spec.title ?? app.name, content: spec.build(), className: spec.className, rect });
+  }
   if (app.placeholder) {
     return wm.open(appId, { appId, title: app.name, content: placeholderContent(app), className: "placeholder", rect });
   }
