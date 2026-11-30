@@ -846,6 +846,10 @@ export function initFinder({ onLike: likeHandler }) {
       setTimeout(scheduleRender, NEW_BADGE_MS + 50);
     }
     if (change.type === "reset" || change.type === "remove") panelBuiltFor = null;
+    // A deleted post can't stay in Favorites.
+    if (change.type === "remove" && favorites.delete(change.id)) {
+      try { localStorage.setItem("showcase-favorites", JSON.stringify([...favorites])); } catch { /* memory only */ }
+    }
     scheduleRender();
   });
 

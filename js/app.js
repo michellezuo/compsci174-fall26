@@ -1,6 +1,7 @@
 // Entry point: starts the desktop and Finder, then loads posts from the
 // database and keeps them up to date. Finder draws whatever is in store.js.
-import { isConfigured, fetchPosts, insertPost, likePostRpc, subscribeToPosts } from "./db.js";
+import { isConfigured, fetchPosts, insertPost, likePostRpc, subscribeToPosts, createPostWithKey, isMissingFunction } from "./db.js";
+import { generateEditKey, saveEditKey, markEditingAvailable } from "./ownership.js";
 import { initDesktop, registerAction, notify } from "./desktop.js";
 import { initFinder } from "./finder.js";
 import { initPostWindows } from "./postwindow.js";
@@ -52,10 +53,23 @@ async function likePost(id, btn) {
   return { ok: true };
 }
 
+let publishing = false;   // one submission at a time (a disabled button alone isn't enough)
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();   // stop the browser from reloading the page
+  if (publishing) return;
+  publishing = true;
   const button = form.querySelector("button[type=submit]");
   button.disabled = true;
+  try {
+    await publish();
+  } finally {
+    publishing = false;
+    button.disabled = false;
+  }
+});
+
+async function publish() {
   statusEl.className = "";
   statusEl.textContent = "Posting…";
 
@@ -67,19 +81,34 @@ form.addEventListener("submit", async (event) => {
     link:   document.getElementById("link").value.trim() || null,
   };
 
-  const { data, error } = await insertPost(newPost);
-  button.disabled = false;
+  // Publish with an edit key (so you can edit/delete it later). If the
+  // database hasn't been upgraded yet, create_post doesn't exist — nothing
+  // was saved — so fall back to the original public insert.
+  const editKey = generateEditKey();
+  let { data, error } = await createPostWithKey(newPost, editKey);
+  let editable = !error;
+  if (error && isMissingFunction(error)) {
+    markEditingAvailable(false);
+    ({ data, error } = await insertPost(newPost));
+    editable = false;
+  }
 
-  if (error) {
+  if (error || !data) {
     statusEl.className = "error";
-    statusEl.textContent = "Didn't work: " + error.message;
+    statusEl.textContent = "Didn't work: " + (error?.message ?? "no response from the database");
     return;
   }
-  statusEl.textContent = "Posted! 🎉";
+  if (editable) {
+    markEditingAvailable(true);
+    saveEditKey(data.id, editKey);
+  }
+  statusEl.textContent = editable
+    ? "Posted! 🎉 You can edit or delete it from its window (on this device)."
+    : "Posted! 🎉";
   store.upsert(data, { fresh: true });
   // Keep the name, clear the rest.
   ["title", "body", "link"].forEach((f) => (document.getElementById(f).value = ""));
-});
+}
 
 // ---------- Live updates ----------
 // When ANYONE in class posts or likes, the database tells every open page.

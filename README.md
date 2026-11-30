@@ -46,6 +46,8 @@ The site looks like a little computer desktop (menu bar, icons, windows, Dock). 
 | `js/store.js` | The loaded posts, shared by every app (filled only from the database) |
 | `js/finder.js` | Finder: search, filters, sorting, grid/list views (all in the browser, no extra database requests) |
 | `js/db.js` | **DATABASE**: everything that talks to Supabase |
+| `js/ownership.js` | Edit keys: how your browser proves a post is yours |
+| `supabase/migrations/` | **DATABASE** changes an admin applies by hand (see `docs/POST_EDITING.md`) |
 
 ### How to edit
 1. In your fork on github.com, click **`index.html`**.
@@ -72,6 +74,7 @@ Anything a person typed must be displayed with `textContent`, **never** `innerHT
   - everything in `js/db.js`, especially the two `SUPABASE_` lines
   - the `value="…"` of each option in *What is it?* (`story`, `song`, `image`, `data`, `other`). You *can* change the words people see, like `>Song / lyrics<`.
   - the names `posts`, `author`, `kind`, `title`, `body`, `link`, `likes` and `like_post`
+  - the edit functions `create_post`, `update_post`, `delete_post` and anything in `supabase/`
   
 
 ### Feature menu (pick some!)
@@ -84,6 +87,9 @@ Anything a person typed must be displayed with `textContent`, **never** `innerHT
 - 🏷️ Show how many posts of each kind there are
 
 ---
+
+### Editing & deleting your own posts
+After an admin applies the database migration, each post you publish gets a secret **edit key** kept in your browser. Open your post from Finder to **Edit** or **Delete** it. The database checks the key, so nobody else can change your post. Details, and how to turn it on: [`docs/POST_EDITING.md`](docs/POST_EDITING.md).
 
 ## Things to notice (we'll discuss these)
 

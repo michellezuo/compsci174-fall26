@@ -89,6 +89,8 @@ These are plain static ES modules, so GitHub Pages needs no build step. Putting 
 
 Realtime already handles `UPDATE` events (`posts.set(change.new.id, change.new)`), so edits made this way would reach every open page automatically. All of this needs the instructor's sign-off. **Until then, the redesign must not include server-side editing.** It could only offer local drafts.
 
+> **Update (Nov 30, 2026):** implemented with a separate `post_edit_keys` table instead of a column on `posts`, so hashes never appear in `select *` or Realtime. The migration is in `supabase/migrations/` and is applied manually; see `docs/POST_EDITING.md`.
+
 ---
 
 ## 4. Security and compatibility concerns

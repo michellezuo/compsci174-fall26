@@ -38,6 +38,48 @@ export function likePostRpc(id) {
   return db.rpc("like_post", { post_id: id });
 }
 
+// ---------------------------------------------------------------------
+// DATABASE: editing & deleting your own posts.
+// These functions only exist after the migration in
+// supabase/migrations/20261130120000_post_edit_keys.sql has been applied.
+// The database checks the edit key — the website can't skip that check.
+// ---------------------------------------------------------------------
+
+// Publish a post together with its edit key (only a hash is stored).
+// Resolves to { data: newPostRow, error }.
+export function createPostWithKey(newPost, editKey) {
+  return db.rpc("create_post", {
+    p_author: newPost.author,
+    p_kind: newPost.kind,
+    p_title: newPost.title,
+    p_body: newPost.body,
+    p_link: newPost.link,
+    p_edit_key: editKey,
+  });
+}
+
+// fields = { kind, title, body, link }. Resolves to { data: updatedRow, error }.
+export function updatePostRpc(id, editKey, fields) {
+  return db.rpc("update_post", {
+    p_post_id: id,
+    p_edit_key: editKey,
+    p_kind: fields.kind,
+    p_title: fields.title,
+    p_body: fields.body,
+    p_link: fields.link,
+  });
+}
+
+// Resolves to { data: true, error }.
+export function deletePostRpc(id, editKey) {
+  return db.rpc("delete_post", { p_post_id: id, p_edit_key: editKey });
+}
+
+// True when an error means "that database function doesn't exist (yet)".
+export function isMissingFunction(error) {
+  return error?.code === "PGRST202" || /could not find the function/i.test(error?.message ?? "");
+}
+
 // When ANYONE in class posts or likes, the database tells every open
 // page, so the wall updates without refreshing.
 export function subscribeToPosts(onChange) {

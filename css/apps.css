@@ -212,3 +212,123 @@
 @media (pointer: coarse) {
   .pv-like { height: 42px; padding: 0 20px; }
 }
+
+/* ---------- Post windows: owner tools, editor, delete sheet ---------- */
+.pv-edited { color: var(--muted); }
+.pv-owner { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.pv-owner[hidden] { display: none; }
+.pv-tool {
+  height: 30px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid #cfd0de;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.pv-tool:hover { background: var(--window); }
+.pv-tool.danger { color: #b42318; }
+.pv-tool.danger:hover { background: #fdf0ef; border-color: #e7b4ae; }
+.pv-tool.subtle { font-weight: 500; color: var(--muted); }
+.pv-tool:disabled { opacity: .55; cursor: wait; }
+.pv-keylink {
+  margin-left: auto;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.pv-keylink:hover { color: var(--accent); }
+.pv-keylink[hidden] { display: none; }
+.pv-keyform { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pv-keyform label { font-size: 12.5px; font-weight: 600; }
+.pv-keyform input { flex: 1 1 200px; height: 30px; padding: 0 10px; font: inherit; font-size: 13px; border: 1px solid #cfd0de; border-radius: 7px; }
+
+.pv-editor { display: flex; flex-direction: column; gap: 4px; padding-bottom: 18px; }
+.pv-editor-title { margin: 0; font-size: 20px; }
+.pv-editor-note { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.pv-field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.pv-field label { font-size: 12.5px; font-weight: 600; }
+.pv-field input, .pv-field select, .pv-field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid #cfd0de;
+  border-radius: 8px;
+}
+.pv-field textarea { resize: vertical; min-height: 150px; }
+.pv-field :focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 145, 207, .25); }
+.pv-field [aria-invalid="true"] { border-color: #d14b3f; }
+.pv-field-hint { margin: 0; font-size: 12px; color: var(--muted); }
+.pv-field-error { margin: 0; font-size: 12.5px; color: #b42318; }
+.pv-field-error[hidden] { display: none; }
+.pv-editor-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 0;
+  background: rgba(255, 255, 255, .94);
+  border-top: 1px solid var(--line);
+}
+.pv-save, .pv-delete-confirm {
+  height: 32px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--white);
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pv-delete-confirm { background: #d14b3f; }
+.pv-save:disabled, .pv-delete-confirm:disabled { opacity: .6; cursor: wait; }
+
+/* Delete confirmation: a sheet that drops from the title bar */
+.pv-sheet-backdrop {
+  position: absolute;
+  inset: 34px 0 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: rgba(36, 36, 42, .18);
+}
+.pv-sheet {
+  width: min(380px, calc(100% - 24px));
+  padding: 18px 20px 16px;
+  background: var(--window);
+  border: 1px solid rgba(36, 36, 42, .15);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 14px 34px rgba(36, 36, 42, .3);
+  animation: pv-sheet-in .18s ease-out;
+}
+@keyframes pv-sheet-in { from { transform: translateY(-16px); opacity: 0; } }
+.pv-sheet h2 { margin: 0 0 6px; font-size: 16px; overflow-wrap: anywhere; }
+.pv-sheet p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: #4a4a52; }
+.pv-sheet .pv-status:empty { display: none; }
+.pv-sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+@media (max-width: 700px) {
+  .pv-sheet-backdrop { inset: 44px 0 0; }
+}
+@media (pointer: coarse) {
+  .pv-tool, .pv-save, .pv-delete-confirm { height: 40px; }
+}
