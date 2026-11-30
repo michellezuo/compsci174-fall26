@@ -29,17 +29,30 @@ You'll create a web app where everyone in class posts the work they made this se
 
 ## Part 2: Make it yours
 
+### Where things live
+The site looks like a little computer desktop (menu bar, icons, windows, Dock). It is split into a few plain files, with no build step:
+
+| File | What it holds |
+|---|---|
+| `index.html` | The page structure: menu bar, windows, the New Post form |
+| `css/desktop.css` | Colors, wallpaper, menu bar, icons, windows, Dock |
+| `css/apps.css` | What's inside windows: post cards, the form |
+| `js/desktop.js` | Opening, dragging and closing windows; menus; the Dock |
+| `js/render.js` | How one post card is built |
+| `js/app.js` | Loading posts, posting, liking, live updates |
+| `js/db.js` | **DATABASE**: everything that talks to Supabase |
+
 ### How to edit
 1. In your fork on github.com, click **`index.html`**.
 2. Click the **✏️ pencil** icon (top right of the file) to edit. Choose Edit file in place.
-3. Make a change: edit the title on line 6 to include either your name(s) or an adjective describing the wall.
+3. Make a change: edit the title on line 6 (and the window title marked `TRY`) to include either your name(s) or an adjective describing the wall.
 5. Click the green **Commit changes…** button. Type a short message describing your change (for example, *"change title"*), then click **Commit changes**.
 6. About a minute later, refresh your live site to see the change.
 
 Every commit is a **save point**. If you break something, you can always go back.
 
 ### Working with an AI/LLM assistant
-1. Copy the **entire** `index.html` into the LLM chat.
+1. Copy the **entire** file you want to change into the LLM chat (see *Where things live*; for looks, usually `index.html` plus a CSS file).
 2. Ask for **one** change at a time, e.g.
    *"Here is my web app. Add a dropdown that filters posts by kind. Give me the complete updated file."*
 3. Back in GitHub, edit the `index.html` (pencil icon), replace everything with the new version, then commit with a clear message. To replace the whole index.html file in GitHub: Copy (**Ctrl+C** / **⌘C**) the now edited file from the LLM, then click in the GitHub editor, select all (**Ctrl+A** / **⌘A**), then paste.
@@ -51,7 +64,7 @@ A good sentence to add to every LLM request: *"Don't change anything marked DATA
 Anything a person typed must be displayed with `textContent`, **never** `innerHTML`.
   
 - Don't change anything the **database depends on**. Look for comments marked `DATABASE`:
-  - the two `SUPABASE_` lines
+  - everything in `js/db.js`, especially the two `SUPABASE_` lines
   - the `value="…"` of each option in *What is it?* (`story`, `song`, `image`, `data`, `other`). You *can* change the words people see, like `>Song / lyrics<`.
   - the names `posts`, `author`, `kind`, `title`, `body`, `link`, `likes` and `like_post`
   
@@ -69,7 +82,7 @@ Anything a person typed must be displayed with `textContent`, **never** `innerHT
 
 ## Things to notice (we'll discuss these)
 
-1. **The key in `index.html` is public.** Anyone can read it. Why is that OK? What actually stops someone from deleting your post?
+1. **The key in `js/db.js` is public.** Anyone can read it. Why is that OK? What actually stops someone from deleting your post?
 2. **Try to delete or edit a post** (ask the AI how to do it with Supabase). What happens, and why?
 3. **`textContent` vs `innerHTML`**: what could go wrong if posts were displayed with `innerHTML`?
 4. **Your commit history.** Look at it under *Commits*. Could someone else understand what you did, just from your messages?

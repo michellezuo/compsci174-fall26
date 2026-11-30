@@ -5,376 +5,210 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Michelle's Ver. Class Showcase Wall</title>
 
-  <!-- =====================================================================
-       STYLE (CSS) — this controls how everything LOOKS.
-       Easiest place to start: change the colors and fonts in :root below.
-       ===================================================================== -->
-  <style>
-    :root {
-      --bg: #f6f3ee;          /* page background   */
-      --card: #ffffff;        /* post background   */
-      --ink: #1f1d1a;         /* main text color   */
-      --muted: #6f6a63;       /* secondary text    */
-      --accent: #c2410c;      /* buttons & links   */
-      --radius: 14px;         /* roundness of corners */
-      --font: system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.5;
-    }
-
-    header {
-      padding: 2rem 1rem 1rem;
-      text-align: center;
-    }
-    header h1 { margin: 0; font-size: 2.2rem; }
-    header p  { margin: .25rem 0 0; color: var(--muted); }
-
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 1rem;
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 1.5rem;
-      align-items: start;
-    }
-    @media (max-width: 800px) {
-      main { grid-template-columns: 1fr; }
-    }
-
-    /* ---------- The "new post" form ---------- */
-    form {
-      background: var(--card);
-      padding: 1.25rem;
-      border-radius: var(--radius);
-      box-shadow: 0 1px 3px rgba(0,0,0,.08);
-      position: sticky;
-      top: 1rem;
-    }
-    form h2 { margin-top: 0; font-size: 1.2rem; }
-    label { display: block; font-size: .85rem; font-weight: 600; margin: .75rem 0 .25rem; }
-    input, select, textarea {
-      width: 100%;
-      padding: .55rem .65rem;
-      border: 1px solid #d6d0c7;
-      border-radius: 8px;
-      font: inherit;
-      background: #fff;
-    }
-    textarea { min-height: 110px; resize: vertical; }
-
-    button {
-      font: inherit;
-      cursor: pointer;
-      border: none;
-      border-radius: 999px;
-      padding: .55rem 1.1rem;
-      background: var(--accent);
-      color: white;
-      font-weight: 600;
-    }
-    button:disabled { opacity: .5; cursor: wait; }
-    form button { margin-top: 1rem; width: 100%; }
-
-    #status { font-size: .85rem; color: var(--muted); min-height: 1.2em; margin-top: .5rem; }
-    #status.error { color: #b91c1c; }
-
-    /* ---------- The wall of posts ---------- */
-    #wall {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1rem;
-    }
-    .post {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 1rem 1.1rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,.08);
-      display: flex;
-      flex-direction: column;
-      gap: .4rem;
-    }
-    .post .kind {
-      align-self: flex-start;
-      font-size: .7rem;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      font-weight: 700;
-      padding: .15rem .55rem;
-      border-radius: 999px;
-      background: #f1ebe3;
-      color: var(--muted);
-    }
-    .post h3 { margin: 0; font-size: 1.1rem; }
-    .post .body { margin: 0; white-space: pre-wrap; }
-    .post img { width: 100%; border-radius: 8px; }
-    .post a { color: var(--accent); word-break: break-all; }
-    .post footer {
-      margin-top: auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: .8rem;
-      color: var(--muted);
-      padding-top: .5rem;
-    }
-    .like {
-      background: transparent;
-      color: var(--accent);
-      border: 1px solid currentColor;
-      padding: .2rem .7rem;
-    }
-    .empty { color: var(--muted); text-align: center; grid-column: 1 / -1; }
-  </style>
+  <!-- STYLE (CSS) — how everything LOOKS.
+       css/desktop.css : colors, wallpaper, menu bar, icons, windows, Dock
+       css/apps.css    : what's inside windows (posts, the form, …)        -->
+  <link rel="stylesheet" href="css/desktop.css" />
+  <link rel="stylesheet" href="css/apps.css" />
 </head>
 <body>
+  <div class="wallpaper" aria-hidden="true"></div>
 
   <!-- =====================================================================
-       STRUCTURE (HTML) — this is WHAT is on the page.
+       MENU BAR
        ===================================================================== -->
-  <header>
-    <!-- TRY: make this your own title -->
-    <h1> Michelle's Ver. Class Showcase Wall</h1>
-    <p>Stories, songs, images and data sites made this semester.</p>
-  </header>
+  <nav class="menubar" aria-label="Menu bar">
+    <div class="menubar-left">
+      <div class="menu">
+        <button class="menu-trigger menu-logo" type="button" aria-haspopup="true" aria-expanded="false">
+          <span class="glyph"></span><span class="logo-text">Showcase</span>
+        </button>
+        <ul class="menu-list" role="menu" hidden>
+          <li><button type="button" role="menuitem" data-action="open:help">About Class Showcase</button></li>
+          <li class="sep" role="separator"></li>
+          <li><button type="button" role="menuitem" data-action="refresh">Refresh Posts</button></li>
+        </ul>
+      </div>
 
-  <main>
-    <form id="post-form">
-      <h2>Add your work</h2>
+      <span class="menu-app" id="active-app">Finder</span>
 
-      <label for="author">First name</label>
-      <input id="author" maxlength="30" required />
+      <div class="menu menu-optional">
+        <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">File</button>
+        <ul class="menu-list" role="menu" hidden>
+          <li><button type="button" role="menuitem" data-action="open:newpost">New Post…</button></li>
+          <li><button type="button" role="menuitem" data-action="open:finder">Open Showcase Wall</button></li>
+          <li class="sep" role="separator"></li>
+          <li><button type="button" role="menuitem" data-action="minimize-window">Minimize Window</button></li>
+          <li><button type="button" role="menuitem" data-action="close-window">Close Window</button></li>
+        </ul>
+      </div>
 
-      <label for="kind">What is it?</label>
-      <!-- DATABASE: do not change the value="..." parts. The database only
-           accepts these five values. You CAN change the visible words. -->
-      <select id="kind">
-        <option value="story">Story</option>
-        <option value="song">Song / video</option>
-        <option value="image">Image</option>
-        <option value="data">Data website</option>
-        <option value="other">Other</option>
-      </select>
+      <div class="menu menu-optional">
+        <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">Edit</button>
+        <ul class="menu-list" role="menu" hidden>
+          <li><button type="button" role="menuitem" data-action="clear-form">Clear New Post Form</button></li>
+          <li><button type="button" role="menuitem" data-action="copy-link">Copy Link to This Wall</button></li>
+        </ul>
+      </div>
 
-      <label for="title">Title</label>
-      <input id="title" maxlength="100" required />
+      <div class="menu menu-optional">
+        <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">View</button>
+        <ul class="menu-list" role="menu" hidden>
+          <li><button type="button" role="menuitem" data-action="refresh">Refresh Posts</button></li>
+          <li><button type="button" role="menuitem" data-action="arrange">Arrange Windows</button></li>
+          <li class="sep" role="separator"></li>
+          <li><button type="button" role="menuitem" data-action="toggle-overlay">Toggle Readability Overlay</button></li>
+        </ul>
+      </div>
 
-      <label for="body">Text (optional — an excerpt, a description…)</label>
-      <textarea id="body" maxlength="2000"></textarea>
+      <div class="menu">
+        <button class="menu-trigger" type="button" aria-haspopup="true" aria-expanded="false">Help</button>
+        <ul class="menu-list" role="menu" hidden>
+          <li><button type="button" role="menuitem" data-action="open:help">About Class Showcase</button></li>
+          <li><button type="button" role="menuitem" data-action="open:help">How to Use This Desktop</button></li>
+        </ul>
+      </div>
+    </div>
 
-      <label for="link">Link (optional, must start with https://)</label>
-      <input id="link" type="url" maxlength="500" placeholder="https://…" />
+    <div class="menubar-right">
+      <span class="status-glyph" id="wifi" title="Wi-Fi (decorative)"></span>
+      <span class="status-glyph" id="battery" title="Battery (decorative)"></span>
+      <span class="clock"><span id="clock-date"></span> <span id="clock-time"></span></span>
+    </div>
+  </nav>
 
-      <button type="submit">Post to the wall</button>
-      <div id="status"></div>
-    </form>
+  <!-- =====================================================================
+       DESKTOP — icons on the right, windows float above them.
+       ===================================================================== -->
+  <main id="desktop" class="desktop">
+    <ul id="desktop-icons" class="desktop-icons" aria-label="Desktop icons"></ul>
 
-    <section id="wall">
-      <p class="empty">Loading…</p>
-    </section>
+    <div id="windows">
+
+      <!-- Showcase Wall (the existing list of posts) -->
+      <section class="window" id="win-finder" data-app="finder" role="dialog" aria-labelledby="win-finder-title" hidden>
+        <header class="titlebar">
+          <div class="traffic">
+            <button type="button" class="tl close" aria-label="Close"></button>
+            <button type="button" class="tl min" aria-label="Minimize"></button>
+            <button type="button" class="tl zoom" aria-label="Zoom"></button>
+          </div>
+          <!-- TRY: make this your own title -->
+          <h1 class="title" id="win-finder-title">Michelle's Ver. Class Showcase Wall</h1>
+        </header>
+        <div class="window-toolbar">
+          <span>Stories, songs, images and data sites made this semester.</span>
+          <span id="wall-count" class="muted"></span>
+        </div>
+        <div class="window-body">
+          <section id="wall">
+            <p class="empty">Loading…</p>
+          </section>
+        </div>
+      </section>
+
+      <!-- New Post (the existing submission form) -->
+      <section class="window" id="win-newpost" data-app="newpost" role="dialog" aria-labelledby="win-newpost-title" hidden>
+        <header class="titlebar">
+          <div class="traffic">
+            <button type="button" class="tl close" aria-label="Close"></button>
+            <button type="button" class="tl min" aria-label="Minimize"></button>
+            <button type="button" class="tl zoom" aria-label="Zoom"></button>
+          </div>
+          <h2 class="title" id="win-newpost-title">New Post</h2>
+        </header>
+        <div class="window-body">
+          <form id="post-form">
+            <p class="form-intro">Add your work to the wall.</p>
+
+            <label for="author">First name</label>
+            <input id="author" maxlength="30" required />
+
+            <label for="kind">What is it?</label>
+            <!-- DATABASE: do not change the value="..." parts. The database only
+                 accepts these five values. You CAN change the visible words. -->
+            <select id="kind">
+              <option value="story">Story</option>
+              <option value="song">Song / video</option>
+              <option value="image">Image</option>
+              <option value="data">Data website</option>
+              <option value="other">Other</option>
+            </select>
+
+            <label for="title">Title</label>
+            <input id="title" maxlength="100" required />
+
+            <label for="body">Text (optional — an excerpt, a description…)</label>
+            <textarea id="body" maxlength="2000"></textarea>
+
+            <label for="link">Link (optional, must start with https://)</label>
+            <input id="link" type="url" maxlength="500" placeholder="https://…" />
+
+            <button type="submit">Post to the wall</button>
+            <div id="status" role="status"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Help / About -->
+      <section class="window" id="win-help" data-app="help" role="dialog" aria-labelledby="win-help-title" hidden>
+        <header class="titlebar">
+          <div class="traffic">
+            <button type="button" class="tl close" aria-label="Close"></button>
+            <button type="button" class="tl min" aria-label="Minimize"></button>
+            <button type="button" class="tl zoom" aria-label="Zoom"></button>
+          </div>
+          <h2 class="title" id="win-help-title">About Class Showcase</h2>
+        </header>
+        <div class="window-body help">
+          <p class="help-lead">A shared desktop for everything our class made this semester.</p>
+          <p>Every student has their own copy of this site, and all copies share one database, so a post made anywhere shows up everywhere — live.</p>
+          <h3>Getting around</h3>
+          <ul>
+            <li><strong>Double-click</strong> a desktop icon (or tap it on a phone) to open an app.</li>
+            <li><strong>Click</strong> an icon in the Dock to open or bring back a window.</li>
+            <li><strong>Drag</strong> a window by its title bar; drag its bottom-right corner to resize.</li>
+            <li>The traffic lights close, minimize and zoom a window.</li>
+          </ul>
+          <h3>Be kind</h3>
+          <p>This wall is public. Use first names only, and don't post anything you wouldn't put on a classroom wall.</p>
+        </div>
+      </section>
+
+    </div>
   </main>
 
+  <!-- Placeholder window used for apps that are coming in a later stage -->
+  <template id="placeholder-template">
+    <section class="window" role="dialog" hidden>
+      <header class="titlebar">
+        <div class="traffic">
+          <button type="button" class="tl close" aria-label="Close"></button>
+          <button type="button" class="tl min" aria-label="Minimize"></button>
+          <button type="button" class="tl zoom" aria-label="Zoom"></button>
+        </div>
+        <h2 class="title"></h2>
+      </header>
+      <div class="window-body placeholder">
+        <span class="placeholder-icon"></span>
+        <h3 class="placeholder-name"></h3>
+        <p class="placeholder-text"></p>
+        <span class="pill">Coming soon</span>
+      </div>
+    </section>
+  </template>
+
   <!-- =====================================================================
-       BEHAVIOR (JavaScript) — this is what the page DOES.
+       DOCK
        ===================================================================== -->
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+  <nav class="dock" aria-label="Dock">
+    <ul id="dock-list"></ul>
+  </nav>
 
-    // -----------------------------------------------------------------
-    // DATABASE: don't change anything marked DATABASE. The database
-    // expects these exact names: table "posts"; columns author, kind,
-    // title, body, link, likes, created_at; function "like_post".
-    //
-    // Your instructor gives you these two values. They point at the
-    // SHARED class database. (Yes, it's fine that this key is public —
-    // ask in class why!)
-    // ------------------------------------------------------------------
-    const SUPABASE_URL = "https://bpairtdwmmvhvzicysyg.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_Tqgj-0TD68-Q5d5bZHWPzw_PNMooDjR";
+  <div id="notifications" class="notifications" aria-live="polite"></div>
 
-    const wall = document.getElementById("wall");
-    const form = document.getElementById("post-form");
-    const statusEl = document.getElementById("status");
-
-    if (SUPABASE_URL.startsWith("PASTE")) {
-      wall.innerHTML = '<p class="empty">Not connected yet: paste the project URL and key into index.html.</p>';
-      throw new Error("Supabase not configured");
-    }
-
-    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    // All posts we know about, keyed by id.
-    const posts = new Map();
-
-    // ---------- Showing posts ----------
-
-    // Only allow real web links (blocks tricks like "javascript:" links).
-    function safeLink(url) {
-      try {
-        const u = new URL(url);
-        return u.protocol === "https:" ? u.href : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function looksLikeImage(url) {
-      return /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(url);
-    }
-
-    // Build ONE post card. Notice we use textContent, never innerHTML,
-    // for anything a user typed. (Ask in class: why does that matter?)
-    function renderPost(post) {
-      const card = document.createElement("article");
-      card.className = "post";
-
-      const kind = document.createElement("span");
-      kind.className = "kind";
-      kind.textContent = post.kind;
-      card.append(kind);
-
-      const title = document.createElement("h3");
-      title.textContent = post.title;
-      card.append(title);
-
-      const link = post.link ? safeLink(post.link) : null;
-      if (link && post.kind === "image" && looksLikeImage(link)) {
-        const img = document.createElement("img");
-        img.src = link;
-        img.alt = post.title;
-        img.loading = "lazy";
-        card.append(img);
-      }
-
-      if (post.body) {
-        const body = document.createElement("p");
-        body.className = "body";
-        body.textContent = post.body;
-        card.append(body);
-      }
-
-      if (link) {
-        const a = document.createElement("a");
-        a.href = link;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.textContent = "Open ↗";
-        card.append(a);
-      }
-
-      const footer = document.createElement("footer");
-      const who = document.createElement("span");
-      const when = new Date(post.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-      who.textContent = `${post.author} · ${when}`;
-
-      const likeBtn = document.createElement("button");
-      likeBtn.className = "like";
-      likeBtn.textContent = `♥ ${post.likes}`;
-      likeBtn.addEventListener("click", () => likePost(post.id, likeBtn));
-
-      footer.append(who, likeBtn);
-      card.append(footer);
-      return card;
-    }
-
-    // Redraw the whole wall, newest first.
-    // TRY: sort by likes instead, or filter by kind.
-    function drawWall() {
-      const sorted = [...posts.values()].sort(
-        (a, b) => new Date(b.created_at) - new Date(a.created_at)
-      );
-      wall.replaceChildren();
-      if (sorted.length === 0) {
-        wall.innerHTML = '<p class="empty">No posts yet. Be the first!</p>';
-        return;
-      }
-      for (const post of sorted) wall.append(renderPost(post));
-    }
-
-    // ---------- Talking to the database ----------
-
-    async function loadPosts() {
-      const { data, error } = await db
-        .from("posts")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200);
-
-      if (error) {
-        wall.innerHTML = "";
-        const p = document.createElement("p");
-        p.className = "empty";
-        p.textContent = "Couldn't load posts: " + error.message;
-        wall.append(p);
-        return;
-      }
-      posts.clear();
-      for (const post of data) posts.set(post.id, post);
-      drawWall();
-    }
-
-    async function likePost(id, btn) {
-      btn.disabled = true;
-      // "rpc" calls a function that lives inside the database.
-      // We can't just change the likes number directly — the database
-      // doesn't allow updates. (Why might that be a good rule?)
-      const { data, error } = await db.rpc("like_post", { post_id: id });
-      btn.disabled = false;
-      if (error) { alert("Couldn't like: " + error.message); return; }
-      const post = posts.get(id);
-      if (post) { post.likes = data; drawWall(); }
-    }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();   // stop the browser from reloading the page
-      const button = form.querySelector("button");
-      button.disabled = true;
-      statusEl.className = "";
-      statusEl.textContent = "Posting…";
-
-      const newPost = {
-        author: document.getElementById("author").value.trim(),
-        kind:   document.getElementById("kind").value,
-        title:  document.getElementById("title").value.trim(),
-        body:   document.getElementById("body").value.trim() || null,
-        link:   document.getElementById("link").value.trim() || null,
-      };
-
-      const { data, error } = await db.from("posts").insert(newPost).select().single();
-      button.disabled = false;
-
-      if (error) {
-        statusEl.className = "error";
-        statusEl.textContent = "Didn't work: " + error.message;
-        return;
-      }
-      statusEl.textContent = "Posted! 🎉";
-      posts.set(data.id, data);
-      drawWall();
-      // Keep the name, clear the rest.
-      ["title", "body", "link"].forEach((f) => (document.getElementById(f).value = ""));
-    });
-
-    // ---------- Live updates ----------
-    // When ANYONE in class posts or likes, the database tells every open
-    // page, so the wall updates without refreshing.
-    db.channel("wall")
-      .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, (change) => {
-        if (change.eventType === "DELETE") posts.delete(change.old.id);
-        else posts.set(change.new.id, change.new);
-        drawWall();
-      })
-      .subscribe();
-
-    loadPosts();
-  </script>
+  <!-- BEHAVIOR (JavaScript) — js/app.js starts everything.
+       DATABASE code lives only in js/db.js. -->
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
