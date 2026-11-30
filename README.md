@@ -37,10 +37,13 @@ The site looks like a little computer desktop (menu bar, icons, windows, Dock). 
 | `index.html` | The page structure: menu bar, windows, the New Post form |
 | `css/desktop.css` | Colors, wallpaper, menu bar, icons, windows, Dock |
 | `css/apps.css` | What's inside windows: post cards, the form |
+| `css/finder.css` | The Finder app: sidebar, toolbar, filters, grid and list views |
 | `js/desktop.js` | Which app opens what; desktop icons; menus; the Dock |
 | `js/windows.js` | The window manager: dragging, focusing, minimizing, maximizing, closing |
-| `js/render.js` | How one post card is built |
+| `js/render.js` | Safe-link and image checks, and a single post card (kept for upcoming post windows) |
 | `js/app.js` | Loading posts, posting, liking, live updates |
+| `js/store.js` | The loaded posts, shared by every app (filled only from the database) |
+| `js/finder.js` | Finder: search, filters, sorting, grid/list views (all in the browser, no extra database requests) |
 | `js/db.js` | **DATABASE**: everything that talks to Supabase |
 
 ### How to edit

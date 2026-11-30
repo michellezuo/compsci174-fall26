@@ -1,52 +1,28 @@
-// Entry point: starts the desktop, then the Showcase Wall (posts + form).
+// Entry point: starts the desktop and Finder, then loads posts from the
+// database and keeps them up to date. Finder draws whatever is in store.js.
 import { isConfigured, fetchPosts, insertPost, likePostRpc, subscribeToPosts } from "./db.js";
-import { renderPost } from "./render.js";
 import { initDesktop, registerAction, notify } from "./desktop.js";
+import { initFinder } from "./finder.js";
+import * as store from "./store.js";
 
 initDesktop();
+initFinder({ onLike: likePost });
 
-const wall = document.getElementById("wall");
 const form = document.getElementById("post-form");
 const statusEl = document.getElementById("status");
-const countEl = document.getElementById("wall-count");
 
 if (!isConfigured) {
-  wall.innerHTML = '<p class="empty">Not connected yet: paste the project URL and key into js/db.js.</p>';
+  store.setStatus("error", "Not connected yet: paste the project URL and key into js/db.js.");
   throw new Error("Supabase not configured");
-}
-
-// All posts we know about, keyed by id.
-const posts = new Map();
-
-// Redraw the whole wall, newest first.
-// TRY: sort by likes instead, or filter by kind.
-function drawWall() {
-  const sorted = [...posts.values()].sort(
-    (a, b) => new Date(b.created_at) - new Date(a.created_at)
-  );
-  countEl.textContent = `${sorted.length} ${sorted.length === 1 ? "item" : "items"}`;
-  wall.replaceChildren();
-  if (sorted.length === 0) {
-    wall.innerHTML = '<p class="empty">No posts yet. Be the first!</p>';
-    return;
-  }
-  for (const post of sorted) wall.append(renderPost(post, likePost));
 }
 
 async function loadPosts() {
   const { data, error } = await fetchPosts();
-
   if (error) {
-    wall.innerHTML = "";
-    const p = document.createElement("p");
-    p.className = "empty";
-    p.textContent = "Couldn't load posts: " + error.message;
-    wall.append(p);
+    store.setStatus("error", "Couldn't load posts: " + error.message);
     return;
   }
-  posts.clear();
-  for (const post of data) posts.set(post.id, post);
-  drawWall();
+  store.replaceAll(data);
 }
 
 async function likePost(id, btn) {
@@ -54,8 +30,7 @@ async function likePost(id, btn) {
   const { data, error } = await likePostRpc(id);
   btn.disabled = false;
   if (error) { alert("Couldn't like: " + error.message); return; }
-  const post = posts.get(id);
-  if (post) { post.likes = data; drawWall(); }
+  store.setLikes(id, data);
 }
 
 form.addEventListener("submit", async (event) => {
@@ -82,23 +57,22 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   statusEl.textContent = "Posted! 🎉";
-  posts.set(data.id, data);
-  drawWall();
+  store.upsert(data, { fresh: true });
   // Keep the name, clear the rest.
   ["title", "body", "link"].forEach((f) => (document.getElementById(f).value = ""));
 });
 
 // ---------- Live updates ----------
+// When ANYONE in class posts or likes, the database tells every open page.
 subscribeToPosts((change) => {
-  if (change.eventType === "DELETE") posts.delete(change.old.id);
-  else posts.set(change.new.id, change.new);
-  drawWall();
+  if (change.eventType === "DELETE") store.remove(change.old.id);
+  else store.upsert(change.new, { fresh: change.eventType === "INSERT" });
 });
 
-// ---------- Menu bar actions that need the wall ----------
+// ---------- Menu bar actions ----------
 registerAction("refresh", async () => {
   await loadPosts();
-  notify("Showcase Wall refreshed");
+  notify("Posts refreshed");
 });
 registerAction("clear-form", () => {
   ["title", "body", "link"].forEach((f) => (document.getElementById(f).value = ""));

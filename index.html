@@ -7,9 +7,11 @@
 
   <!-- STYLE (CSS) — how everything LOOKS.
        css/desktop.css : colors, wallpaper, menu bar, icons, windows, Dock
-       css/apps.css    : what's inside windows (posts, the form, …)        -->
+       css/apps.css    : what's inside windows (posts, the form, …)
+       css/finder.css  : the Finder app (sidebar, toolbar, grid & list)     -->
   <link rel="stylesheet" href="css/desktop.css" />
   <link rel="stylesheet" href="css/apps.css" />
+  <link rel="stylesheet" href="css/finder.css" />
 </head>
 <body>
   <div class="wallpaper" aria-hidden="true"></div>
@@ -86,8 +88,8 @@
 
     <div id="windows">
 
-      <!-- Showcase Wall (the existing list of posts) -->
-      <section class="window" id="win-finder" data-app="finder" role="dialog" aria-labelledby="win-finder-title" hidden>
+      <!-- Finder: browse, search and filter every post (js/finder.js) -->
+      <section class="window finder" id="win-finder" data-app="finder" role="dialog" aria-labelledby="win-finder-title" hidden>
         <header class="titlebar">
           <div class="traffic">
             <button type="button" class="tl close" aria-label="Close"></button>
@@ -97,14 +99,45 @@
           <!-- TRY: make this your own title -->
           <h1 class="title" id="win-finder-title">Michelle's Ver. Class Showcase Wall</h1>
         </header>
-        <div class="window-toolbar">
-          <span>Stories, songs, images and data sites made this semester.</span>
-          <span id="wall-count" class="muted"></span>
-        </div>
-        <div class="window-body">
-          <section id="wall">
-            <p class="empty">Loading…</p>
-          </section>
+
+        <div class="f-main">
+          <nav class="f-sidebar" aria-label="Finder sidebar">
+            <h2 class="f-side-heading">Library</h2>
+            <ul class="f-side-list" id="finder-library"></ul>
+            <h2 class="f-side-heading">Categories</h2>
+            <ul class="f-side-list" id="finder-categories"></ul>
+          </nav>
+
+          <div class="f-pane">
+            <div class="f-toolbar">
+              <div class="f-seg" role="group" aria-label="View as">
+                <button type="button" class="f-seg-btn" data-view="grid" aria-label="Grid view" title="Grid view"></button>
+                <button type="button" class="f-seg-btn" data-view="list" aria-label="List view" title="List view"></button>
+              </div>
+
+              <label class="sr-only" for="finder-sort">Sort by</label>
+              <select id="finder-sort" class="f-select" title="Sort by"></select>
+
+              <button type="button" class="f-tool" id="finder-filter-btn" aria-expanded="false" aria-controls="finder-filters">
+                <span class="f-filter-glyph"></span><span>Filters</span>
+                <span class="f-badge" id="finder-filter-badge" hidden></span>
+              </button>
+
+              <span class="f-count" id="finder-count" aria-live="polite"></span>
+
+              <div class="f-search">
+                <span class="f-search-glyph"></span>
+                <input id="finder-search" type="search" placeholder="Search posts" aria-label="Search posts by title, text, author or category" autocomplete="off" spellcheck="false" />
+                <kbd class="f-kbd" aria-hidden="true"></kbd>
+                <button type="button" class="f-search-clear" id="finder-search-clear" aria-label="Clear search" hidden>×</button>
+              </div>
+            </div>
+
+            <div class="f-chips" id="finder-chips" aria-label="Active filters" hidden></div>
+            <div class="f-filters" id="finder-filters" role="region" aria-label="Filters" hidden></div>
+
+            <div class="window-body f-content" id="finder-content"></div>
+          </div>
         </div>
       </section>
 
@@ -168,6 +201,7 @@
           <ul>
             <li><strong>Double-click</strong> a desktop icon (or tap it on a phone) to open an app.</li>
             <li><strong>Click</strong> an icon in the Dock to open or bring back a window.</li>
+            <li>Press <strong>⌘K</strong> (or <strong>Ctrl K</strong>) anywhere to search posts in Finder.</li>
             <li><strong>Drag</strong> a window by its title bar; drag its bottom-right corner to resize.</li>
             <li>The red, yellow and green buttons close, minimize and maximize a window. Double-click a title bar to maximize too.</li>
           </ul>

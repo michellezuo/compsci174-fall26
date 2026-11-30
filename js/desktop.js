@@ -34,8 +34,8 @@ function defaultRect(appId) {
   const W = desktop.clientWidth, H = desktop.clientHeight;
   const iconsW = 120; // keep the right-hand icon column visible
   if (appId === "finder") {
-    const width = Math.max(420, Math.min(760, W - iconsW - 380));
-    return { x: 28, y: 20, width, height: Math.min(620, H - 40) };
+    const width = Math.max(480, Math.min(1000, W - iconsW - 410));  // leave room for New Post
+    return { x: 24, y: 16, width, height: Math.min(660, H - 32) };
   }
   if (appId === "newpost") {
     return { x: Math.max(40, W - iconsW - 364), y: 44, width: 340, height: Math.min(580, H - 40) };
