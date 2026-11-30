@@ -12,6 +12,7 @@ import { posts, status, onPostsChange } from "./store.js";
 import { safeLink, looksLikeImage } from "./render.js";
 import { fileIcon, GLYPHS, KIND_COLORS } from "./icons.js";
 import { wm, launchApp } from "./desktop.js";
+import { openPostWindow } from "./postwindow.js";
 
 // DATABASE: these `value`s are what the database stores. Only labels may change.
 export const KINDS = [
@@ -296,6 +297,9 @@ function gridItem(p, terms) {
   const item = el("article", "f-item");
   item.dataset.id = p.id;
   item.setAttribute("role", "listitem");
+  item.tabIndex = 0;                                  // Enter opens it
+  item.setAttribute("aria-label", `Open post: ${p.title}`);
+  item.title = "Open post";
   if (state.selectedId === p.id) item.classList.add("selected");
 
   const name = el("h3", "f-name");
@@ -332,6 +336,8 @@ function listRow(p, terms) {
   const c = info(p);
   const tr = el("tr", "f-row");
   tr.dataset.id = p.id;
+  tr.tabIndex = 0;                                    // Enter opens it
+  tr.title = "Open post";
   if (state.selectedId === p.id) tr.classList.add("selected");
 
   const nameCell = el("td", "c-title");
@@ -722,6 +728,17 @@ function idFrom(str) {
   return posts.has(n) ? n : str;
 }
 
+// Select an item and open its post in its own window (or focus that window).
+function openItem(item) {
+  const id = idFrom(item.dataset.id);
+  if (id !== state.selectedId) {
+    state.selectedId = id;
+    els.content.querySelectorAll(".selected").forEach((n) => n.classList.remove("selected"));
+    item.classList.add("selected");
+  }
+  openPostWindow(id);
+}
+
 /** Open Finder (if needed) and put the cursor in its search box. */
 export function focusFinderSearch() {
   const win = wm.get("finder");
@@ -803,11 +820,14 @@ export function initFinder({ onLike: likeHandler }) {
     }
     if (e.target.closest("a")) return;
     const item = e.target.closest("[data-id]");
-    const id = item ? idFrom(item.dataset.id) : null;
-    if (id !== state.selectedId) {
-      state.selectedId = id;
-      els.content.querySelectorAll(".selected").forEach((n) => n.classList.remove("selected"));
-      item?.classList.add("selected");
+    if (!item) return;
+    openItem(item);
+  });
+  // Keyboard: Enter / Space on a focused item opens it.
+  els.content.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-id].f-item, tr[data-id]")) {
+      e.preventDefault();
+      openItem(e.target);
     }
   });
 

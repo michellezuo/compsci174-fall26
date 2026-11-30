@@ -36,11 +36,12 @@ The site looks like a little computer desktop (menu bar, icons, windows, Dock). 
 |---|---|
 | `index.html` | The page structure: menu bar, windows, the New Post form |
 | `css/desktop.css` | Colors, wallpaper, menu bar, icons, windows, Dock |
-| `css/apps.css` | What's inside windows: post cards, the form |
+| `css/apps.css` | What's inside windows: the New Post form, post windows, Help |
 | `css/finder.css` | The Finder app: sidebar, toolbar, filters, grid and list views |
 | `js/desktop.js` | Which app opens what; desktop icons; menus; the Dock |
 | `js/windows.js` | The window manager: dragging, focusing, minimizing, maximizing, closing |
-| `js/render.js` | Safe-link and image checks, and a single post card (kept for upcoming post windows) |
+| `js/render.js` | Safety checks: only `https://` links, and which links are images |
+| `js/postwindow.js` | One window per post: full text, image preview, link, likes |
 | `js/app.js` | Loading posts, posting, liking, live updates |
 | `js/store.js` | The loaded posts, shared by every app (filled only from the database) |
 | `js/finder.js` | Finder: search, filters, sorting, grid/list views (all in the browser, no extra database requests) |

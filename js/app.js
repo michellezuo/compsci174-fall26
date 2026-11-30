@@ -3,10 +3,17 @@
 import { isConfigured, fetchPosts, insertPost, likePostRpc, subscribeToPosts } from "./db.js";
 import { initDesktop, registerAction, notify } from "./desktop.js";
 import { initFinder } from "./finder.js";
+import { initPostWindows } from "./postwindow.js";
 import * as store from "./store.js";
 
 initDesktop();
-initFinder({ onLike: likePost });
+initFinder({
+  onLike: async (id, btn) => {
+    const { ok, error } = await likePost(id, btn);
+    if (!ok && error) alert("Couldn't like: " + error.message);
+  },
+});
+initPostWindows({ onLike: likePost });   // post windows show errors inline
 
 const form = document.getElementById("post-form");
 const statusEl = document.getElementById("status");
@@ -25,12 +32,24 @@ async function loadPosts() {
   store.replaceAll(data);
 }
 
+// Likes always go through the database's like_post function (never a direct
+// update). The button is disabled while the request runs.
+// Resolves to { ok, error }; the caller decides how to show an error.
 async function likePost(id, btn) {
+  if (btn.disabled) return { ok: false };
   btn.disabled = true;
-  const { data, error } = await likePostRpc(id);
+  btn.setAttribute("aria-busy", "true");
+  let data, error;
+  try {
+    ({ data, error } = await likePostRpc(id));
+  } catch (e) {
+    error = e;   // network failure etc.
+  }
   btn.disabled = false;
-  if (error) { alert("Couldn't like: " + error.message); return; }
+  btn.removeAttribute("aria-busy");
+  if (error) return { ok: false, error };
   store.setLikes(id, data);
+  return { ok: true };
 }
 
 form.addEventListener("submit", async (event) => {

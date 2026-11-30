@@ -316,7 +316,6 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   padding: 16px;
 }
 .muted { color: var(--muted); }
-#wall-count { flex: none; white-space: nowrap; }
 
 /* ---------- 7. Dock ---------- */
 .dock {
