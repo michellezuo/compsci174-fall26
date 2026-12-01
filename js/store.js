@@ -27,11 +27,16 @@ export function replaceAll(rows) {
 }
 
 // `fresh` = it just arrived (your post, or someone's via realtime).
-export function upsert(row, { fresh = false } = {}) {
+// `source` = "realtime" for changes other visitors made, "local" otherwise.
+export function upsert(row, { fresh = false, source = "local" } = {}) {
   const added = !posts.has(row.id);
   posts.set(row.id, row);
-  emit({ type: "upsert", id: row.id, added: added && fresh });
+  emit({ type: "upsert", id: row.id, added: added && fresh, source });
 }
+
+// Posts published from this page (so we don't notify you about your own post
+// if its realtime copy happens to arrive before the database replies).
+export const publishedHere = new Set();
 
 export function setLikes(id, likes) {
   const post = posts.get(id);

@@ -11,6 +11,22 @@
   --ink: #24242A;            /* main text */
   --muted: #777783;          /* secondary text */
   --accent: #6C91CF;         /* buttons, links, selection */
+  --on-accent: #FFFFFF;      /* text on accent-colored buttons */
+
+  /* Supporting surfaces (dark versions live in css/theme.css) */
+  --field-border: #cfd0de;
+  --placeholder-bg: #eeeef4;
+  --placeholder-hi: #f7f7fa;
+  --toolbar-top: #fbfbfd;
+  --toolbar-bottom: #f3f3f7;
+  --surface-2: #f6f6fa;
+  --hover-accent-bg: #f4f7fd;
+  --sidebar-bg: #ececf3;
+  --titlebar-inactive: #e6e6ef;
+  --glass-rgb: 245, 245, 247;
+  --surface-rgb: 255, 255, 255;
+  --ink-2: #4a4a52;
+  --chip-ink: #3f4470;
 
   --line: rgba(36, 36, 42, .12);
   --shadow-window: 0 22px 60px rgba(36, 36, 42, .28), 0 2px 8px rgba(36, 36, 42, .12);
@@ -72,7 +88,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   justify-content: space-between;
   padding: 0 10px;
   font-size: 13px;
-  background: rgba(245, 245, 247, .72);
+  background: rgba(var(--glass-rgb), .72);
   backdrop-filter: saturate(160%) blur(18px);
   -webkit-backdrop-filter: saturate(160%) blur(18px);
   border-bottom: 1px solid rgba(255, 255, 255, .5);
@@ -106,7 +122,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   margin: 0;
   padding: 5px;
   list-style: none;
-  background: rgba(245, 245, 247, .9);
+  background: rgba(var(--glass-rgb), .9);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border: 1px solid rgba(255, 255, 255, .6);
@@ -125,7 +141,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 }
 .menu-list button:hover, .menu-list button:focus-visible {
   background: var(--accent);
-  color: var(--white);
+  color: var(--on-accent);
   outline: none;
 }
 .menu-list .sep { height: 1px; margin: 5px 8px; background: var(--line); }
@@ -153,6 +169,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(auto-fill, 96px);
+  grid-auto-columns: 92px;   /* explicit: otherwise Chrome sizes the column wider and icons drift left */
   gap: 4px 6px;
   height: calc(100% - 20px);  /* rows need a fixed height to auto-fill */
   align-content: start;
@@ -184,7 +201,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 .icon-label {
   font-size: 12px;
   font-weight: 600;
-  color: var(--white);
+  color: var(--on-accent);
   padding: 1px 6px;
   border-radius: 4px;
   text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
@@ -245,7 +262,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   transition: opacity .2s;
 }
 .window.focused .titlebar::before { opacity: 1; }
-.window:not(.focused) .titlebar { background: #e6e6ef; }
+.window:not(.focused) .titlebar { background: var(--titlebar-inactive); }
 
 .title {
   position: relative;        /* sits on top of the stripes */
@@ -259,7 +276,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   text-overflow: ellipsis;
   max-width: calc(100% - 160px);
 }
-.window:not(.focused) .title { background: #e6e6ef; color: var(--muted); }
+.window:not(.focused) .title { background: var(--titlebar-inactive); color: var(--muted); }
 
 .traffic { position: absolute; left: 12px; display: flex; gap: 8px; z-index: 1; }
 .tl {
@@ -333,7 +350,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   margin: 0;
   padding: 7px 10px 9px;
   list-style: none;
-  background: rgba(245, 245, 247, .42);
+  background: rgba(var(--glass-rgb), .42);
   backdrop-filter: saturate(170%) blur(20px);
   -webkit-backdrop-filter: saturate(170%) blur(20px);
   border: 1px solid rgba(255, 255, 255, .55);
@@ -380,7 +397,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   font-size: 12px;
   white-space: nowrap;
   color: var(--ink);
-  background: rgba(245, 245, 247, .92);
+  background: rgba(var(--glass-rgb), .92);
   border: 1px solid var(--line);
   border-radius: 6px;
   box-shadow: var(--shadow-soft);
@@ -428,7 +445,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   min-width: 220px;
   padding: 10px 14px;
   font-size: 13px;
-  background: rgba(245, 245, 247, .9);
+  background: rgba(var(--glass-rgb), .9);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, .6);
@@ -487,7 +504,15 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   .menu-optional, .menu-app { display: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .dock-item:hover, .dock-item:hover + .dock-item, .dock-item:has(+ .dock-item:hover) { transform: none; }
+/* Reduced motion: js/prefs.js adds .reduce-motion (Settings → Motion,
+   following the system setting unless the visitor chose otherwise). */
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
 }
+html.reduce-motion .dock-item:hover,
+html.reduce-motion .dock-item:hover + .dock-item,
+html.reduce-motion .dock-item:has(+ .dock-item:hover) { transform: none; }
+
+/* Settings → Desktop → "Show desktop icons" */
+body.hide-desktop-icons .desktop-icons { display: none; }

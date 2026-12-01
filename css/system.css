@@ -1,0 +1,245 @@
+/* =====================================================================
+   SETTINGS, TERMINAL, DESKTOP WIDGETS, WALLPAPERS, NOTIFICATIONS
+   ===================================================================== */
+
+/* ---------- Wallpapers (chosen in Settings; js/prefs.js sets
+   <html data-wallpaper="…">). Only these fixed files are ever used. ---------- */
+[data-wallpaper="midnight"] .wallpaper, .st-wp-swatch[data-wallpaper="midnight"] { background-image: url("../assets/wallpapers/midnight.svg"); }
+[data-wallpaper="sunrise"]  .wallpaper, .st-wp-swatch[data-wallpaper="sunrise"]  { background-image: url("../assets/wallpapers/sunrise.svg"); }
+[data-wallpaper="coast"]    .wallpaper, .st-wp-swatch[data-wallpaper="coast"]    { background-image: url("../assets/wallpapers/coast.svg"); }
+[data-wallpaper="plain"]    .wallpaper, .st-wp-swatch[data-wallpaper="plain"]    { background-image: none; background-color: #b9c0de; }
+.st-wp-swatch[data-wallpaper="valley"] { background-image: url("../assets/wallpaper.svg"); }
+
+/* ---------- Toasts with an action (new-post notifications) ---------- */
+.toast { display: flex; align-items: center; gap: 12px; max-width: 340px; color: var(--ink); }
+.toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast.has-action { pointer-events: auto; }
+.toast-action {
+  flex: none;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* ---------- Desktop widgets (behind windows, next to the icons) ---------- */
+.widgets {
+  position: absolute;
+  top: 14px;
+  right: 136px;                      /* leave the icon column free */
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 236px;
+  max-height: calc(100% - 20px);
+  overflow: hidden;
+}
+.widgets[hidden], .widget[hidden] { display: none; }
+body.hide-desktop-icons .widgets { right: 16px; }
+@media (max-width: 1099px) { .widgets { display: none; } }
+
+.widget {
+  padding: 12px 14px;
+  color: var(--ink);
+  background: rgba(var(--glass-rgb), .62);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(36, 36, 42, .16);
+}
+:root[data-theme="dark"] .widget { border-color: rgba(255, 255, 255, .08); }
+.w-title { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.w-empty { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+.w-clock { text-align: center; padding: 14px; }
+.w-time { margin: 0; font-size: 34px; font-weight: 300; letter-spacing: .01em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.w-date { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+
+.w-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.w-post {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.w-post:hover { background: rgba(108, 145, 207, .14); }
+.w-post-icon { flex: none; width: 24px; height: 24px; }
+.w-post-icon svg { width: 100%; height: 100%; display: block; }
+.w-post-text { display: flex; flex-direction: column; min-width: 0; }
+.w-post-title { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.w-post-meta { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.w-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; }
+.w-stat { display: flex; flex-direction: column-reverse; align-items: center; padding: 6px 2px; border-radius: 10px; background: rgba(var(--surface-rgb), .5); }
+.w-stat dd { margin: 0; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.w-stat dt { font-size: 11px; color: var(--muted); }
+
+.w-random-note { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+.w-random-btn {
+  width: 100%;
+  height: 32px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.w-random-btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- Settings ---------- */
+.window-body.st-body { padding: 0; background: var(--window); }
+.st { padding: 14px 18px 18px; }
+.st-banner {
+  margin: 0 0 6px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.st-section { margin-top: 12px; padding: 12px 14px; background: var(--white); border: 1px solid var(--line); border-radius: 11px; }
+.st-title { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+.st-subtitle { margin: 12px 0 4px; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.st-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+/* Segmented radio pills */
+.st-choice { display: inline-flex; flex-wrap: wrap; padding: 2px; background: var(--window); border: 1px solid var(--field-border); border-radius: 9px; }
+.st-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.st-choice label { padding: 5px 14px; font-size: 13px; border-radius: 7px; cursor: pointer; user-select: none; }
+.st-choice input:checked + label { background: var(--white); box-shadow: 0 1px 3px rgba(36, 36, 42, .18); font-weight: 600; }
+.st-choice input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Wallpaper picker */
+.st-wallpapers { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.st-wallpapers input { position: absolute; opacity: 0; pointer-events: none; }
+.st-wp { display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.st-wp-swatch {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: center / cover no-repeat var(--placeholder-bg);
+  border: 2px solid transparent;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.st-wp-name { font-size: 12px; text-align: center; color: var(--ink-2); }
+.st-wallpapers input:checked + .st-wp .st-wp-swatch { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(108, 145, 207, .3); }
+.st-wallpapers input:checked + .st-wp .st-wp-name { font-weight: 600; color: var(--ink); }
+.st-wallpapers input:focus-visible + .st-wp .st-wp-swatch { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Switches */
+.st-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; }
+.st-toggle input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  background: var(--field-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.st-toggle input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  transition: transform .15s;
+}
+.st-toggle input:checked { background: var(--accent); }
+.st-toggle input:checked::after { transform: translateX(14px); }
+.st-toggle input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.st-toggle label { font-size: 13.5px; cursor: pointer; }
+.st-toggle-hint { flex-basis: 100%; padding-left: 44px; font-size: 12px; color: var(--muted); }
+.st-footer { display: flex; justify-content: flex-end; margin-top: 14px; }
+
+/* ---------- Terminal (always dark, whatever the theme) ---------- */
+.window-body.term-body { padding: 0; background: #18181d; }
+.term {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px 14px 10px;
+  font: 13px/1.55 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  color: #d7dae6;
+  background: #18181d;
+  cursor: text;
+}
+.term-out { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.term-line { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.55em; }
+.term-prompt { color: #9fe0a5; }
+.term-strong { color: #ffffff; }
+.term-dim { color: #8d90a3; }
+.term-err { color: #ff9a8c; }
+.term-cmd { color: #9cc3ff; }
+.term-dir { color: #9cc3ff; font-weight: 600; }
+.term-link {
+  padding: 0;
+  font: inherit;
+  color: #f5bf4f;
+  background: none;
+  border: 0;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.term-link:hover { color: #ffd98a; }
+.term-input-line { display: flex; align-items: center; gap: 1ch; margin-top: 4px; }
+.term-field { position: relative; flex: 1; min-width: 0; }
+.term-input {
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: #ffffff;
+  caret-color: transparent;          /* we draw our own block cursor */
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.term-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1ch;
+  height: 1.55em;
+  color: #18181d;
+  background: #d7dae6;
+  pointer-events: none;
+  white-space: pre;
+  opacity: 0;
+}
+.term.focused .term-cursor { opacity: 1; animation: term-blink 1.05s steps(1) infinite; }
+.term.typing .term-cursor { animation: none; opacity: 1; }
+@keyframes term-blink { 50% { opacity: 0; } }
+
+@media (max-width: 700px) {
+  .term { font-size: 12.5px; padding: 10px; }
+  .term .term-input-line .term-prompt { font-size: 0; }   /* hide the long prompt text on phones… */
+  .term .term-input-line .term-prompt::before { content: "%"; font-size: 12.5px; }   /* …show a short one */
+}

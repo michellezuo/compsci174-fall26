@@ -3,6 +3,7 @@
 // No database code here — see db.js for that.
 import { ICONS } from "./icons.js";
 import { WindowManager } from "./windows.js";
+import { getPrefs, setPref } from "./prefs.js";
 
 // ---------- App registry ----------
 // Apps either live in index.html (finder, newpost, help), register their own
@@ -107,15 +108,28 @@ function placeholderContent(app) {
 }
 
 // ---------- Notifications (top-right toast) ----------
-export function notify(text) {
+// Optional { actionLabel, onAction } adds a button, e.g. "View" for a new post.
+export function notify(text, { actionLabel, onAction } = {}) {
   const box = document.getElementById("notifications");
   const toast = document.createElement("div");
-  toast.className = "toast";
+  toast.className = "toast" + (actionLabel ? " has-action" : "");
   toast.setAttribute("role", "status");
-  toast.textContent = text;
+  const msg = document.createElement("span");
+  msg.className = "toast-text";
+  msg.textContent = text;
+  toast.append(msg);
+  const stay = actionLabel ? 7000 : 2600;
+  if (actionLabel) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toast-action";
+    btn.textContent = actionLabel;
+    btn.addEventListener("click", () => { onAction?.(); toast.remove(); });
+    toast.append(btn);
+  }
   box.append(toast);
-  setTimeout(() => toast.classList.add("leaving"), 2600);
-  setTimeout(() => toast.remove(), 3000);
+  setTimeout(() => toast.classList.add("leaving"), stay);
+  setTimeout(() => toast.remove(), stay + 400);
 }
 
 // ---------- Desktop icons ----------
@@ -263,20 +277,17 @@ function startClock() {
   setInterval(tick, 10_000);
 }
 
-// ---------- Wallpaper overlay (remembered per browser) ----------
+// ---------- Wallpaper overlay (a Settings preference; also in the View menu) ----------
 function initOverlay() {
-  try {
-    if (localStorage.getItem("showcase-overlay") === "off") document.body.classList.add("no-overlay");
-  } catch { /* storage blocked: use default */ }
   registerAction("toggle-overlay", () => {
-    const off = document.body.classList.toggle("no-overlay");
-    try { localStorage.setItem("showcase-overlay", off ? "off" : "on"); } catch { /* ignore */ }
-    notify(off ? "Readability overlay off" : "Readability overlay on");
+    const on = !getPrefs().overlay;
+    setPref("overlay", on);
+    notify(on ? "Readability overlay on" : "Readability overlay off");
   });
 }
 
 // ---------- Start ----------
-export function initDesktop() {
+export function initDesktop({ startWithNewPost = true } = {}) {
   // Static menu bar glyphs (fixed strings).
   document.querySelector(".menu-logo .glyph").innerHTML = ICONS.logo;
   document.getElementById("wifi").innerHTML = ICONS.wifi;
@@ -306,7 +317,8 @@ export function initDesktop() {
     }
   });
 
-  // Start with the wall open; on wider screens, the New Post window too.
-  if (!matchMedia("(max-width: 700px)").matches) openMainWindow("newpost");
+  // Start with Finder open. On wider screens also open New Post — unless the
+  // desktop widgets are using that space (it's one click away in the Dock).
+  if (startWithNewPost && !matchMedia("(max-width: 700px)").matches) openMainWindow("newpost");
   openMainWindow("finder");
 }

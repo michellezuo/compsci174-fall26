@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Original "Sunrise Hills" wallpaper: warm sky and layered rolling hills. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6d9c6"/>
+      <stop offset=".6" stop-color="#fbe8d8"/>
+      <stop offset="1" stop-color="#fdf3e8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <circle cx="800" cy="520" r="150" fill="#f7b98f" opacity=".85"/>
+  <g fill="#fff" opacity=".55">
+    <ellipse cx="320" cy="200" rx="160" ry="24"/><ellipse cx="410" cy="180" rx="90" ry="22"/>
+    <ellipse cx="1260" cy="260" rx="140" ry="20"/>
+  </g>
+  <path fill="#e7b7a3" d="M0 560 C200 500 380 520 560 560 C760 604 960 520 1160 540 C1340 558 1480 520 1600 530 L1600 1000 L0 1000 Z"/>
+  <path fill="#d59b8c" d="M0 650 C180 610 360 640 560 660 C780 682 940 620 1160 640 C1360 658 1480 630 1600 640 L1600 1000 L0 1000 Z"/>
+  <path fill="#b9a7c4" d="M0 740 C220 700 420 740 640 760 C860 780 1040 724 1260 740 C1420 752 1520 736 1600 740 L1600 1000 L0 1000 Z"/>
+  <path fill="#9a8fb5" d="M0 840 C260 800 460 840 700 860 C940 880 1120 830 1340 844 C1460 852 1540 846 1600 842 L1600 1000 L0 1000 Z"/>
+  <path fill="#7f799e" d="M0 930 C300 900 560 930 820 946 C1080 962 1300 930 1600 924 L1600 1000 L0 1000 Z"/>
+</svg>

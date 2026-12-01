@@ -51,6 +51,13 @@ The site looks like a little computer desktop (menu bar, icons, windows, Dock). 
 | `js/photos.js` | Photos gallery: image posts with a direct https image link, plus a viewer |
 | `js/ui.js` | Small shared helpers (initials avatars, dates, safe image check) |
 | `css/collections.css` | Styles for Contributors, Favorites and Photos |
+| `css/system.css` | Settings, Terminal, desktop widgets, wallpaper choices |
+| `css/theme.css` | The dark appearance (new values for the color tokens) |
+| `js/prefs.js` | Your Settings (wallpaper, theme, motion…), saved in this browser only |
+| `js/settings.js` | The Settings app |
+| `js/widgets.js` | Desktop widgets and "new post" notifications |
+| `js/terminal.js` | A pretend Terminal that reads the wall (it can't run anything on your computer) |
+| `assets/wallpapers/` | Extra wallpapers (original SVG illustrations) |
 | `js/db.js` | **DATABASE**: everything that talks to Supabase |
 | `js/ownership.js` | Edit keys: how your browser proves a post is yours |
 | `supabase/migrations/` | **DATABASE** changes an admin applies by hand (see `docs/POST_EDITING.md`) |

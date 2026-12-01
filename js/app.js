@@ -9,8 +9,11 @@ import { initContributors } from "./contributors.js";
 import { initFavoritesApp } from "./favoritesapp.js";
 import { initPhotos } from "./photos.js";
 import * as store from "./store.js";
+import { initWidgets, widgetsWillShow } from "./widgets.js";
+import { initSettings } from "./settings.js";
+import { initTerminal } from "./terminal.js";
 
-initDesktop();
+initDesktop({ startWithNewPost: !widgetsWillShow() });
 initFinder({
   onLike: async (id, btn) => {
     const { ok, error } = await likePost(id, btn);
@@ -21,6 +24,9 @@ initPostWindows({ onLike: likePost });   // post windows show errors inline
 initContributors();
 initFavoritesApp();
 initPhotos();
+initSettings();
+initTerminal();
+initWidgets();
 
 const form = document.getElementById("post-form");
 const statusEl = document.getElementById("status");
@@ -111,6 +117,7 @@ async function publish() {
   statusEl.textContent = editable
     ? "Posted! 🎉 You can edit or delete it from its window (on this device)."
     : "Posted! 🎉";
+  store.publishedHere.add(data.id);
   store.upsert(data, { fresh: true });
   // Keep the name, clear the rest.
   ["title", "body", "link"].forEach((f) => (document.getElementById(f).value = ""));
@@ -120,7 +127,7 @@ async function publish() {
 // When ANYONE in class posts or likes, the database tells every open page.
 subscribeToPosts((change) => {
   if (change.eventType === "DELETE") store.remove(change.old.id);
-  else store.upsert(change.new, { fresh: change.eventType === "INSERT" });
+  else store.upsert(change.new, { fresh: change.eventType === "INSERT", source: "realtime" });
 });
 
 // ---------- Menu bar actions ----------

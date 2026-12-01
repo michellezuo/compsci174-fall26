@@ -714,6 +714,13 @@ function setView(view) {
   changed();
 }
 
+// Used by Settings (the same preference as Finder's grid/list buttons).
+export function getFinderView() { return state.view; }
+export function setFinderView(view) {
+  if (view !== "grid" && view !== "list") return;
+  setView(view);
+}
+
 // Find the post id from a data-id string (ids are numbers in this database).
 function idFrom(str) {
   const n = Number(str);
@@ -731,12 +738,12 @@ function openItem(item) {
   openPostWindow(id);
 }
 
-/** Open Finder showing one category (used by Photos). */
-export function showInFinder({ kind }) {
+/** Open Finder showing one category or sidebar section (used by Photos, notifications). */
+export function showInFinder({ kind, scope = "all" } = {}) {
   const win = wm.get("finder");
   if (win?.open) wm.open("finder"); else launchApp("finder");
   state.kinds = new Set(kind ? [kind] : []);
-  setScope("all");
+  setScope(scope);
 }
 
 /** Open Finder (if needed) and put the cursor in its search box. */

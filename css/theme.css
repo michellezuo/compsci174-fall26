@@ -1,0 +1,65 @@
+/* =====================================================================
+   DARK APPEARANCE — chosen in Settings (js/prefs.js sets
+   <html data-theme="dark">). Mostly new values for the color tokens
+   defined at the top of css/desktop.css.
+   ===================================================================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;                 /* dark native inputs & scrollbars */
+
+  --lavender: #34354a;
+  --window: #232329;
+  --white: #1c1c21;                   /* main surface */
+  --ink: #ececf1;
+  --muted: #a3a3b1;
+  --accent: #82a3dc;
+  --on-accent: #FFFFFF;
+
+  --line: rgba(255, 255, 255, .09);
+  --shadow-window: 0 22px 60px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .35);
+  --shadow-soft: 0 1px 3px rgba(0, 0, 0, .35);
+
+  --field-border: #474859;
+  --placeholder-bg: #2a2a32;
+  --placeholder-hi: #33333c;
+  --toolbar-top: #2a2a31;
+  --toolbar-bottom: #25252c;
+  --surface-2: #212127;
+  --hover-accent-bg: #252f44;
+  --sidebar-bg: #1f1f25;
+  --titlebar-inactive: #2a2a32;
+  --glass-rgb: 38, 38, 46;
+  --surface-rgb: 28, 28, 33;
+  --ink-2: #d2d2db;
+  --chip-ink: #cfd3f3;
+}
+
+/* Edges that were bright highlights on light glass */
+:root[data-theme="dark"] .menubar { border-bottom-color: rgba(255, 255, 255, .06); }
+:root[data-theme="dark"] .menu-list,
+:root[data-theme="dark"] .dock ul,
+:root[data-theme="dark"] .toast { border-color: rgba(255, 255, 255, .1); }
+:root[data-theme="dark"] .dock ul { background: rgba(38, 38, 46, .5); }
+:root[data-theme="dark"] .window { border-color: rgba(255, 255, 255, .12); }
+:root[data-theme="dark"] .titlebar { border-bottom-color: rgba(0, 0, 0, .35); }
+:root[data-theme="dark"] .titlebar::before {
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .1) 0 1px, transparent 1px 3px);
+}
+:root[data-theme="dark"] .window:not(.focused) .tl { background: #4a4a55; }
+:root[data-theme="dark"] .dock-dot,
+:root[data-theme="dark"] .dock-item.active .dock-dot { background: var(--ink); }
+:root[data-theme="dark"] .menu-logo .glyph { color: #9cc7a9; }
+:root[data-theme="dark"] mark { background: rgba(245, 191, 79, .35); }
+:root[data-theme="dark"] .wallpaper::after { background: rgba(0, 0, 0, .28); }
+:root[data-theme="dark"] .f-kindline,
+:root[data-theme="dark"] .pv-kind,
+:root[data-theme="dark"] .ct-post-kind,
+:root[data-theme="dark"] .fv-kind { filter: brightness(1.35); }
+:root[data-theme="dark"] .pv-tool.danger { color: #f08a7e; }
+:root[data-theme="dark"] .pv-tool.danger:hover { background: #3a2422; border-color: #6b3a34; }
+:root[data-theme="dark"] .avatar { color: #24242A; }
+:root[data-theme="dark"] .fv-gone { color: #e0b06a; }
+:root[data-theme="dark"] .ct-mine, :root[data-theme="dark"] .ct-fact.mine { color: #8fd0a7; }
+:root[data-theme="dark"] #status.error,
+:root[data-theme="dark"] .pv-status.error,
+:root[data-theme="dark"] .pv-field-error { color: #f08a7e; }

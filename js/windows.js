@@ -13,7 +13,7 @@
 // No database code here.
 // =====================================================================
 
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+import { motionReduced } from "./prefs.js";
 const compact = matchMedia("(max-width: 700px)");   // phones: near-fullscreen windows
 
 const GAP = 8;            // space kept between a window and the desktop edge
@@ -28,7 +28,7 @@ const Z_LIMIT = 5000;     // renumber stacking order before it grows forever
 function play(win, keyframes, duration, easing = "cubic-bezier(.2,.8,.2,1)") {
   win.anim?.cancel();
   win.anim = null;
-  if (reducedMotion.matches || !win.el.animate) return Promise.resolve(true);
+  if (motionReduced() || !win.el.animate) return Promise.resolve(true);
   const anim = win.el.animate(keyframes, { duration, easing });
   win.anim = anim;
   return anim.finished.then(

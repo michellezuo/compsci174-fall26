@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Original "Sea Breeze" wallpaper: pale sky, calm sea, cliffs and a lighthouse. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bcd6e8"/>
+      <stop offset="1" stop-color="#e8f1f4"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fbcd0"/>
+      <stop offset="1" stop-color="#5f93ad"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <circle cx="420" cy="250" r="70" fill="#fdf7e6"/>
+  <g fill="#fff" opacity=".6">
+    <ellipse cx="760" cy="170" rx="150" ry="24"/><ellipse cx="860" cy="150" rx="90" ry="22"/>
+    <ellipse cx="1300" cy="300" rx="130" ry="18"/>
+  </g>
+  <rect y="600" width="1600" height="400" fill="url(#sea)"/>
+  <g stroke="#e8f4f8" stroke-linecap="round" fill="none" opacity=".6" stroke-width="3">
+    <path d="M80 680 q30 -10 60 0 t60 0"/><path d="M420 720 q30 -10 60 0 t60 0"/><path d="M260 820 q30 -10 60 0 t60 0"/>
+    <path d="M700 760 q30 -10 60 0 t60 0"/><path d="M560 880 q30 -10 60 0 t60 0"/><path d="M880 860 q30 -10 60 0 t60 0"/>
+  </g>
+  <path fill="#7c8f78" d="M1040 1000 L1060 640 C1100 600 1180 560 1260 540 C1360 520 1480 520 1600 500 L1600 1000 Z"/>
+  <path fill="#9aaa8c" d="M1060 640 C1100 600 1180 560 1260 540 C1360 520 1480 520 1600 500 L1600 540 C1480 556 1360 560 1270 580 C1180 600 1110 630 1062 662 Z"/>
+  <path fill="#5f6f5c" d="M1040 1000 L1060 640 L1080 700 L1066 1000 Z"/>
+  <g>
+    <rect x="1376" y="380" width="44" height="150" fill="#f4f1ea"/>
+    <rect x="1376" y="410" width="44" height="18" fill="#d97a6c"/>
+    <rect x="1376" y="460" width="44" height="18" fill="#d97a6c"/>
+    <rect x="1370" y="360" width="56" height="22" rx="4" fill="#5d6b7a"/>
+    <path d="M1380 360 L1398 336 L1416 360 Z" fill="#d97a6c"/>
+  </g>
+</svg>

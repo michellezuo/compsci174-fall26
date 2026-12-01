@@ -8,11 +8,25 @@
   <!-- STYLE (CSS) — how everything LOOKS.
        css/desktop.css : colors, wallpaper, menu bar, icons, windows, Dock
        css/apps.css    : what's inside windows (posts, the form, …)
-       css/finder.css  : the Finder app (sidebar, toolbar, grid & list)     -->
+       css/finder.css  : the Finder app (sidebar, toolbar, grid & list)
+       css/system.css  : Settings, Terminal and desktop widgets
+       css/theme.css   : dark appearance (loaded last)                      -->
   <link rel="stylesheet" href="css/desktop.css" />
   <link rel="stylesheet" href="css/apps.css" />
   <link rel="stylesheet" href="css/finder.css" />
   <link rel="stylesheet" href="css/collections.css" />
+  <link rel="stylesheet" href="css/system.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <script>
+    // Apply saved appearance before the page paints (no flash). js/prefs.js
+    // owns the real logic; this only reads two values from this browser.
+    try {
+      var s = JSON.parse(localStorage.getItem("showcase-settings")) || {};
+      var dark = s.theme === "dark" || (s.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      if (/^[a-z]+$/.test(s.wallpaper || "")) document.documentElement.dataset.wallpaper = s.wallpaper;
+    } catch (e) { /* defaults */ }
+  </script>
 </head>
 <body>
   <div class="wallpaper" aria-hidden="true"></div>
@@ -203,6 +217,8 @@
             <li><strong>Double-click</strong> a desktop icon (or tap it on a phone) to open an app.</li>
             <li><strong>Click</strong> an icon in the Dock to open or bring back a window.</li>
             <li>Press <strong>⌘K</strong> (or <strong>Ctrl K</strong>) anywhere to search posts in Finder.</li>
+            <li><strong>Settings</strong> changes the wallpaper, light/dark look and animations — just for you, in this browser.</li>
+            <li><strong>Terminal</strong> is a pretend command line: type <code>help</code>. It can't touch your computer.</li>
             <li><strong>Drag</strong> a window by its title bar; drag its bottom-right corner to resize.</li>
             <li>The red, yellow and green buttons close, minimize and maximize a window. Double-click a title bar to maximize too.</li>
           </ul>
