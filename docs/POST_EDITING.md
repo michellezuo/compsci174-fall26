@@ -71,7 +71,7 @@ File: [`supabase/migrations/20261130120000_post_edit_keys.sql`](../supabase/migr
 - **Nothing is deleted or rewritten.** Every statement is `if not exists` / `create or replace`, so the file can safely be run again.
 - **Existing posts and other forks are unaffected.** Existing posts have no key, so they stay read-only. Other students' copies of the site keep posting through the old direct insert; those posts just aren't editable.
 - **`like_post` is unchanged.**
-- **The functions re-check the website's rules** (category is one of the five values, title 1–100 characters, text ≤ 2000, link empty or `https://…` ≤ 500, name 1–30). `SECURITY DEFINER` skips RLS policies, so the functions never allow more than the website does.
+- **The functions re-check the website's rules** (category is one of the five values, a title is required (no maximum length), no limit on the description, link empty or `https://…` ≤ 500, name 1–30). `SECURITY DEFINER` skips RLS policies, so the functions never allow more than the website does.
 
 ## How to apply it (project admin, manually)
 

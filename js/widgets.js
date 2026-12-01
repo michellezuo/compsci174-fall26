@@ -15,7 +15,7 @@ import { notify } from "./desktop.js";
 import { openPostWindow } from "./postwindow.js";
 import { showInFinder } from "./finder.js";
 import { fileIcon } from "./icons.js";
-import { el, button, plural, byNewest, timeOf, fmtDate, nameKey } from "./ui.js";
+import { el, button, plural, byNewest, timeOf, fmtDate, nameKey, shorten } from "./ui.js";
 
 let container = null;
 const waitingText = () => (status.state === "error" ? "Couldn't load posts." : "Loading…");
@@ -163,7 +163,7 @@ function flush() {
   lastToast = Date.now();
   if (ids.length === 1) {
     const p = posts.get(ids[0]);
-    notify(`New post: “${p.title}” by ${String(p.author ?? "").trim()}`, {
+    notify(`New post: “${shorten(p.title)}” by ${String(p.author ?? "").trim()}`, {
       actionLabel: "View",
       onAction: () => openPostWindow(p.id),
     });

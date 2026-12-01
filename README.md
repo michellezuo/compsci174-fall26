@@ -21,7 +21,7 @@ A web app where everyone in class posts the work they made this semester (storie
 | **Desktop** | Menu bar (File, Edit, View, Help, clock), desktop icons (double-click, or tap on phones), a Dock with running/active indicators, and floating windows you can drag, resize, minimize, maximize and close. Several windows can be open at once; ⌘K / Ctrl K searches from anywhere. |
 | **Finder** | Browse every post as file icons (grid) or a sortable table (list). Live search across titles, text, names and categories; combinable filters (category, date, popularity, content type) shown as removable chips; 10 sort orders. All in the browser, with no extra database requests. |
 | **Post windows** | Each post opens in its own window: full text, image preview (for direct image links), safe external link, Like button, and a private Favorite star. |
-| **New Post** | The public submission app (no account needed): category cards, character counters, checks as you type (including `https://` links), an image preview for picture links, a Preview tab, an auto-saved draft and a remembered first name. Publish can't be sent twice. |
+| **New Post** | The public submission app (no account needed): category cards, a name counter, checks as you type (including `https://` links), an image preview for picture links, a Preview tab, an auto-saved draft and a remembered first name. Publish can't be sent twice. |
 | **Editing & deleting** | Contributors can edit or delete **their own** posts, proven by a secret per-post edit key (needs a one-time database migration, see below). |
 | **Contributors** | Everyone who has posted, grouped by the name typed on each post, with a profile window per name. |
 | **Favorites** | Your private bookmarks, saved in this browser only (separate from Likes, which are public). |
@@ -139,8 +139,8 @@ The project URL and the **publishable** key are the two `SUPABASE_` lines in `js
 | `created_at` | set by the database; never changed |
 | `author` | first name (≤ 30 characters) |
 | `kind` | one of `story`, `song`, `image`, `data`, `other` |
-| `title` | ≤ 100 characters |
-| `body` | optional text (≤ 2000) |
+| `title` | required; no length limit on this site |
+| `body` | optional text; no length limit on this site |
 | `link` | optional; shown only if it starts with `https://` |
 | `likes` | changed only by the `like_post` function |
 | `updated_at` | *added by the editing migration*: when a post was last edited |

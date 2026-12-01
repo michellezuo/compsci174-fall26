@@ -14,9 +14,11 @@ import { registerAction, notify, wm } from "./desktop.js";
 import { openPostWindow } from "./postwindow.js";
 import { safeLink, looksLikeImage } from "./render.js";
 import { fileIcon, ICONS } from "./icons.js";
-import { el, kindLabel, friendlyError } from "./ui.js";
+import { el, kindLabel, friendlyError, shorten } from "./ui.js";
 
-const LIMITS = { author: 30, title: 100, body: 2000, link: 500 };
+// Title and description have no length limit. The name stays short (it labels
+// every post), and links have a generous cap.
+const LIMITS = { author: 30, link: 500 };
 const DRAFT_KEY = "showcase-newpost-draft";
 const NAME_KEY = "showcase-author";
 
@@ -45,8 +47,6 @@ function check(v) {
   if (!v.author) errors.author = "Please enter your first name.";
   else if (v.author.length > LIMITS.author) errors.author = `Keep your name under ${LIMITS.author} characters.`;
   if (!v.title) errors.title = "Give your post a title.";
-  else if (v.title.length > LIMITS.title) errors.title = `Keep the title under ${LIMITS.title} characters.`;
-  if ((v.body ?? "").length > LIMITS.body) errors.body = `Keep the text under ${LIMITS.body} characters.`;
   if (v.link) {
     let url = null;
     try { url = new URL(v.link); } catch { /* not a URL */ }
@@ -68,7 +68,7 @@ function showErrors(errors, all = false) {
 }
 
 function updateCounters() {
-  for (const name of ["author", "title", "body"]) {
+  for (const name of ["author"]) {
     const n = $(name).value.length;
     const c = $(`${name}-count`);
     c.textContent = `${n} / ${LIMITS[name]}`;
@@ -222,7 +222,7 @@ async function publish() {
   store.upsert(data, { fresh: true });             // shows in Finder right away
   clearContent();
   setStatus(editable ? "Published! You can edit or delete it from its window on this device." : "Published!", "ok");
-  notify(`Published “${data.title}”`, { actionLabel: "View post", onAction: () => openPostWindow(data.id) });
+  notify(`Published “${shorten(data.title)}”`, { actionLabel: "View post", onAction: () => openPostWindow(data.id) });
 }
 
 // ---------- Start ----------

@@ -126,10 +126,10 @@
 .ct-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ct-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; font-size: 12.5px; background: var(--window); border: 1px solid var(--line); border-radius: 999px; }
 .ct-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--kind); }
-.ct-posts { display: grid; gap: 4px; }
+.ct-posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .ct-post {
   display: grid;
-  grid-template-columns: 26px 1fr auto auto;
+  grid-template-columns: 26px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -153,10 +153,10 @@
 /* ---------- Favorites ---------- */
 .fv-intro { margin: 0; font-size: 12.5px; color: var(--muted); }
 .fv-intro strong { color: var(--ink); }
-.fv-list { display: grid; gap: 6px; }
+.fv-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .fv-row {
   display: grid;
-  grid-template-columns: 34px 1fr auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
@@ -273,14 +273,14 @@
   .app-body { padding: 12px; }
   .ct-grid { grid-template-columns: 1fr; }
   .ph-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .fv-row { grid-template-columns: 30px 1fr; }
+  .fv-row { grid-template-columns: 30px minmax(0, 1fr); }
   .fv-actions { grid-column: 1 / -1; justify-content: flex-end; }
 }
 @media (max-width: 700px) {
   .ph-lightbox, .pv-sheet-backdrop { inset: 44px 0 0; }
   .ph-lightbox { grid-template-columns: 40px 1fr 40px; }
   .ct-profile { padding: 18px 16px 24px; }
-  .ct-post { grid-template-columns: 24px 1fr auto; }
+  .ct-post { grid-template-columns: 24px minmax(0, 1fr) auto; }
   .ct-post-likes { display: none; }
 }
 @media (pointer: coarse) {

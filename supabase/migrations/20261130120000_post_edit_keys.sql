@@ -63,8 +63,7 @@ language sql immutable
 set search_path = ''
 as $$
   select p_kind in ('story', 'song', 'image', 'data', 'other')
-     and length(btrim(coalesce(p_title, ''))) between 1 and 100
-     and length(coalesce(p_body, '')) <= 2000
+     and length(btrim(coalesce(p_title, ''))) >= 1          -- a title is required (no maximum)
      and (nullif(btrim(coalesce(p_link, '')), '') is null
           or (length(btrim(p_link)) <= 500 and btrim(p_link) ~* '^https://[^\s/]+\.[^\s]+'));
 $$;

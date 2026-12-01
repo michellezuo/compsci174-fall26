@@ -91,3 +91,9 @@ export function nameKey(name) {
     .filter(Boolean);
   return [...new Set(people)].sort().join(" & ");
 }
+
+// Shorten text for small spaces (notifications, dialogs): "A very long titl…"
+export function shorten(text, max = 60) {
+  const s = String(text ?? "").replace(/\s+/g, " ").trim();
+  return s.length > max ? s.slice(0, max - 1).trimEnd() + "…" : s;
+}

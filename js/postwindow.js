@@ -20,9 +20,9 @@ import { updatePostRpc, deletePostRpc, isMissingFunction } from "./db.js";
 import { getEditKey, saveEditKey, forgetEditKey, looksLikeEditKey, editingAvailable } from "./ownership.js";
 import { isFavorite, toggleFavorite, onFavoritesChange } from "./favorites.js";
 
-import { KINDS, kindLabel } from "./ui.js";   // DATABASE category values live in ui.js
+import { KINDS, kindLabel, shorten } from "./ui.js";   // DATABASE category values live in ui.js
 const KIND_LABEL = Object.fromEntries(KINDS);
-const LIMITS = { title: 100, body: 2000, link: 500 };
+const LIMITS = { link: 500 };   // title and description have no length limit
 
 const open = new Map();   // post id -> { winId, refs }
 let likeHandler = async () => ({ ok: false });
@@ -285,8 +285,6 @@ function askForKey(refs) {
 function validateFields(f) {
   const errors = {};
   if (!f.title) errors.title = "Please give your post a title.";
-  else if (f.title.length > LIMITS.title) errors.title = `Keep the title under ${LIMITS.title} characters.`;
-  if ((f.body ?? "").length > LIMITS.body) errors.body = `Keep the text under ${LIMITS.body} characters.`;
   if (!KIND_LABEL[f.kind]) errors.kind = "Choose a category.";
   if (f.link) {
     let url = null;
@@ -326,7 +324,6 @@ function startEditing(refs) {
               el("p", "pv-editor-note", "Your name, likes and the original date stay the same."));
 
   const title = document.createElement("input");
-  title.maxLength = LIMITS.title;
   title.value = post.title ?? "";
   const kind = document.createElement("select");
   for (const [value, label] of KINDS) {          // DATABASE: values must stay exactly these
@@ -337,7 +334,6 @@ function startEditing(refs) {
   }
   kind.value = KIND_LABEL[post.kind] ? post.kind : "other";
   const body = document.createElement("textarea");
-  body.maxLength = LIMITS.body;
   body.rows = 8;
   body.value = post.body ?? "";
   const link = document.createElement("input");
@@ -348,7 +344,7 @@ function startEditing(refs) {
 
   const fTitle = field("Title", title, `${id}-title`);
   const fKind = field("Category", kind, `${id}-kind`);
-  const fBody = field("Description", body, `${id}-body`, `Up to ${LIMITS.body} characters. Blank lines start new paragraphs.`);
+  const fBody = field("Description", body, `${id}-body`, "Blank lines start new paragraphs.");
   const fLink = field("Link (optional)", link, `${id}-link`, "Must start with https://");
   const formError = el("p", "pv-status error");
   formError.setAttribute("role", "alert");
@@ -430,7 +426,7 @@ function confirmDelete(refs) {
   const descId = `pv-del-desc-${refs.postId}`;
   sheet.setAttribute("aria-labelledby", titleId);
   sheet.setAttribute("aria-describedby", descId);
-  const h = el("h2", null, `Delete “${post.title}”?`);
+  const h = el("h2", null, `Delete “${shorten(post.title)}”?`);
   h.id = titleId;
   const p = el("p", null, "This permanently removes the post — and its likes — from the class wall for everyone. It can't be undone.");
   p.id = descId;

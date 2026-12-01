@@ -204,11 +204,8 @@
             </fieldset>
 
             <div class="np-field">
-              <div class="np-label-row">
-                <label for="title">Title</label>
-                <span class="np-count" id="title-count" aria-hidden="true"></span>
-              </div>
-              <input id="title" name="title" maxlength="100" placeholder="Give your work a name" aria-describedby="title-error" />
+              <label for="title">Title</label>
+              <input id="title" name="title" placeholder="Give your work a name" aria-describedby="title-error" />
               <p class="np-error" id="title-error" hidden></p>
             </div>
 
@@ -220,12 +217,9 @@
                   <button type="button" class="np-tab" id="np-tab-preview" aria-selected="false">Preview</button>
                 </div>
               </div>
-              <textarea id="body" name="body" maxlength="2000" rows="6" placeholder="What did you make? Describe it or paste an excerpt. A blank line starts a new paragraph." aria-describedby="body-error body-count"></textarea>
+              <textarea id="body" name="body" rows="6" placeholder="What did you make? Describe it or paste an excerpt. A blank line starts a new paragraph." aria-describedby="body-error"></textarea>
               <div class="np-preview" id="np-preview" aria-live="polite" hidden></div>
-              <div class="np-label-row np-under">
-                <p class="np-error" id="body-error" hidden></p>
-                <span class="np-count" id="body-count"></span>
-              </div>
+              <p class="np-error" id="body-error" hidden></p>
             </div>
 
             <div class="np-field">
