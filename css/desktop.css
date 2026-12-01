@@ -168,20 +168,26 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(auto-fill, 96px);
-  grid-auto-columns: 92px;   /* explicit: otherwise Chrome sizes the column wider and icons drift left */
-  gap: 4px 6px;
-  height: calc(100% - 20px);  /* rows need a fixed height to auto-fill */
-  align-content: start;
-  direction: rtl;            /* columns fill from the right edge, like macOS */
+  /* Always ONE column: on short screens the icons share the height and
+     shrink a little instead of wrapping into a second column. */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 92px;
+  height: calc(100% - 20px);
 }
-.desktop-icons li { direction: ltr; }
+.desktop-icons li {
+  flex: 0 1 96px;            /* 96px each when there's room, less when there isn't */
+  min-height: 62px;
+  display: flex;
+  container-type: size;      /* lets the icon size follow the row height */
+}
 
 .desktop-icon {
   width: 92px;
-  height: 92px;
+  height: 100%;
+  max-height: 92px;
+  justify-content: center;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -194,8 +200,9 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 }
 .icon-img {
   display: block;
-  width: 54px;
-  height: 54px;
+  flex: none;
+  width: min(54px, calc(100cqh - 34px));   /* smaller icon in a shorter row; label stays readable */
+  height: min(54px, calc(100cqh - 34px));
   border-radius: 13px;
   filter: drop-shadow(0 3px 5px rgba(36, 36, 42, .28));
 }
@@ -476,14 +483,18 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   .desktop-icons {
     left: 10px;
     right: 10px;
+    width: auto;
     height: auto;
+    display: grid;             /* phones: an app-launcher grid instead */
     grid-auto-flow: row;
     grid-template-rows: none;
     grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
     justify-items: center;
     direction: ltr;
   }
-  .desktop-icon { width: 80px; height: 86px; }
+  .desktop-icons li { container-type: normal; min-height: 0; }
+  .desktop-icon { width: 80px; height: 86px; max-height: none; }
+  .icon-img { width: 54px; height: 54px; }
 
   .dock ul { gap: 4px; padding: 6px 8px 7px; overflow-x: auto; }
   .dock-icon { width: 42px; height: 42px; }
