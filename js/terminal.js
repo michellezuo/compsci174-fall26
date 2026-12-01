@@ -10,7 +10,7 @@ import { posts, status } from "./store.js";
 import { registerApp, wm } from "./desktop.js";
 import { openPostWindow } from "./postwindow.js";
 import { motionReduced } from "./prefs.js";
-import { el, KINDS, kindLabel, plural, byNewest, timeOf, fmtDate } from "./ui.js";
+import { el, KINDS, kindLabel, plural, byNewest, timeOf, fmtDate, nameKey } from "./ui.js";
 
 const PROMPT = "guest@showcase ~ %";
 const MAX_LIST = 20;
@@ -129,7 +129,7 @@ const COMMANDS = {
     run: () => {
       const wait = needPosts(); if (wait) return wait;
       const list = all();
-      const names = new Set(list.map((p) => authorOf(p).toLowerCase().replace(/\s+/g, " ")));
+      const names = new Set(list.map((p) => nameKey(p.author)).filter(Boolean));
       const likes = list.reduce((s, p) => s + (p.likes ?? 0), 0);
       const counts = KINDS.map(([v, label]) => `${label} ${list.filter((p) => p.kind === v).length}`);
       return [

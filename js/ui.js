@@ -4,7 +4,7 @@ import { safeLink, looksLikeImage } from "./render.js";
 
 // DATABASE: the ONE list of category values for the whole site. The database
 // only accepts these five values — change the labels, never the values.
-// (index.html's New Post <select> must use the same values.)
+// (index.html's New Post category choices must use the same values.)
 export const KINDS = [
   ["story", "Story"], ["song", "Song / Video"], ["image", "Image"], ["data", "Data Website"], ["other", "Other"],
 ];
@@ -69,4 +69,25 @@ export function emptyState({ iconHTML, heading, text, actionLabel, onAction }) {
     box.append(b);
   }
   return box;
+}
+
+// Plain-language error text for database / network problems.
+export function friendlyError(error, action) {
+  const msg = String(error?.message ?? "");
+  if (!error) return `Couldn't ${action}: no response from the class database.`;
+  if (/fetch|network|load failed/i.test(msg)) return `Couldn't reach the class database to ${action}. Check your internet connection and try again.`;
+  return `Couldn't ${action}: ${msg.replace(/[.!?]?$/, ".")}`;
+}
+
+// Who a post is "by", for grouping: ignores capitals and extra spaces, and
+// treats a group's names in any order as the same group, so
+// "Diego and Austin", "austin & diego" and "Austin, Diego" all match.
+// (Still just typed names, not verified people. Accents are kept.)
+export function nameKey(name) {
+  const people = String(name ?? "")
+    .toLowerCase()
+    .split(/\s*(?:,|&|\+|\/|\band\b)\s*/)
+    .map((s) => s.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
+  return [...new Set(people)].sort().join(" & ");
 }

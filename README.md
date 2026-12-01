@@ -19,9 +19,9 @@ A web app where everyone in class posts the work they made this semester (storie
 | App / feature | What it does |
 |---|---|
 | **Desktop** | Menu bar (File, Edit, View, Help, clock), desktop icons (double-click, or tap on phones), a Dock with running/active indicators, and floating windows you can drag, resize, minimize, maximize and close. Several windows can be open at once; ⌘K / Ctrl K searches from anywhere. |
-| **Finder** | Browse every post as file icons (grid) or a sortable table (list). Live search across titles, text, names and categories; combinable filters (category, author, date, popularity, content type) shown as removable chips; 10 sort orders. All in the browser, with no extra database requests. |
+| **Finder** | Browse every post as file icons (grid) or a sortable table (list). Live search across titles, text, names and categories; combinable filters (category, date, popularity, content type) shown as removable chips; 10 sort orders. All in the browser, with no extra database requests. |
 | **Post windows** | Each post opens in its own window: full text, image preview (for direct image links), safe external link, Like button, and a private Favorite star. |
-| **New Post** | The public submission form. No account needed. |
+| **New Post** | The public submission app (no account needed): category cards, character counters, checks as you type (including `https://` links), an image preview for picture links, a Preview tab, an auto-saved draft and a remembered first name. Publish can't be sent twice. |
 | **Editing & deleting** | Contributors can edit or delete **their own** posts, proven by a secret per-post edit key (needs a one-time database migration, see below). |
 | **Contributors** | Everyone who has posted, grouped by the name typed on each post, with a profile window per name. |
 | **Favorites** | Your private bookmarks, saved in this browser only (separate from Likes, which are public). |
@@ -84,6 +84,7 @@ Then open <http://localhost:8000>. A local copy talks to the **real shared datab
 | `js/postwindow.js` | One window per post, plus Edit/Delete for owners |
 | `js/ownership.js` | Edit keys: how your browser proves a post is yours |
 | `js/contributors.js`, `js/favorites.js`, `js/favoritesapp.js`, `js/photos.js` | Contributors, bookmarks, Favorites app, Photos |
+| `js/newpost.js` | The New Post app: checks, preview, draft, publishing |
 | `js/terminal.js`, `js/settings.js`, `js/prefs.js`, `js/widgets.js` | Terminal, Settings app, saved preferences, widgets |
 | `js/ui.js` | Shared helpers, and the **one** list of category values |
 | `js/render.js` | Safety checks: only `https://` links; which links are images |
@@ -114,7 +115,7 @@ Every commit is a **save point**. If you break something, you can always go back
 - Anything a person typed must be displayed with `textContent`, **never** `innerHTML`.
 - Don't change anything the **database depends on** (look for comments marked `DATABASE`):
   - everything in `js/db.js`, especially the two `SUPABASE_` lines
-  - the category **values** `story`, `song`, `image`, `data`, `other` (in `index.html`'s *What is it?* menu and in `js/ui.js`). You *can* change the words people see, like `Song / Video`.
+  - the category **values** `story`, `song`, `image`, `data`, `other` (in `index.html`'s New Post *Category* choices and in `js/ui.js`). You *can* change the words people see, like `Song / Video`.
   - the names `posts`, `author`, `kind`, `title`, `body`, `link`, `likes`, `created_at`, `like_post`, `create_post`, `update_post`, `delete_post`, and anything in `supabase/`
 
 ### Ideas to try
@@ -189,7 +190,7 @@ The site is static files; GitHub Pages serves them straight from `main` (see Par
 ---
 
 ## Known limitations
-- **Names aren't identities.** Posts record a typed first name only, so two people named "Maya" look the same; Contributors groups by name and says so.
+- **Names aren't identities.** Posts record a typed first name only, so two people named "Maya" look the same; Contributors groups by name and says so. Group names match in any order ("Diego and Austin" = "Austin & Diego").
 - **Personal data stays in one browser.** Edit keys, Favorites and Settings live in this browser's storage. Clearing site data loses them, so copy edit keys you want to keep.
 - **Photos only shows direct image links** (`.png`, `.jpg`, `.gif`, `.webp`, `.svg` over `https://`). Links to pages such as Google Docs can't be embedded.
 - **Deleted while you were away:** a bookmarked post that has been deleted shows as unavailable in Favorites; it can't be recovered.

@@ -44,11 +44,11 @@ function defaultRect(appId) {
     return { x: Math.max(16, (W - iconsW - width) / 2), y: 24, width, height: Math.min(640, H - 48) };
   }
   if (appId === "finder") {
-    const width = Math.max(480, Math.min(1000, W - iconsW - 410));  // leave room for New Post
+    const width = Math.max(480, Math.min(1000, W - iconsW - 470));  // leave room for New Post
     return { x: 24, y: 16, width, height: Math.min(660, H - 32) };
   }
   if (appId === "newpost") {
-    return { x: Math.max(40, W - iconsW - 364), y: 44, width: 340, height: Math.min(580, H - 40) };
+    return { x: Math.max(40, W - iconsW - 424), y: 24, width: 400, height: Math.min(700, H - 40) };
   }
   if (appId === "help") {
     const width = 460, height = Math.min(470, H - 40);

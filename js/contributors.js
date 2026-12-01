@@ -17,12 +17,12 @@ import { registerApp, wm } from "./desktop.js";
 import { openPostWindow } from "./postwindow.js";
 import { getEditKey } from "./ownership.js";
 import { fileIcon, ICONS, GLYPHS, KIND_COLORS } from "./icons.js";
-import { el, button, KINDS, kindLabel, fmtDate, plural, byNewest, timeOf, avatar, emptyState } from "./ui.js";
+import { el, button, KINDS, kindLabel, fmtDate, plural, byNewest, timeOf, avatar, emptyState, nameKey } from "./ui.js";
 
 const IDENTITY_NOTE = "Grouped by the name typed on each post. Names aren't verified — two people who use the same name appear together.";
 
-// "  Maya " and "maya" → "maya". Accents are kept (José ≠ Jose).
-const nameKey = (name) => String(name ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+// nameKey (ui.js): "  Maya " = "maya", and "Diego and Austin" = "Austin & Diego".
+// Accents are kept (José ≠ Jose).
 
 function buildGroups() {
   const groups = new Map();

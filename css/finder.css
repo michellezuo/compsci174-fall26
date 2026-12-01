@@ -235,22 +235,11 @@
 }
 .f-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .f-fieldset legend { padding: 0; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.f-fieldset:last-child { grid-column: 1 / -1; }   /* Author spans the width */
 .f-options { display: grid; gap: 1px; }
-.f-authors {
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  max-height: 150px;
-  overflow-y: auto;
-  padding: 4px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 7px;
-}
 .f-check { display: flex; align-items: center; gap: 7px; padding: 2px 4px; font-size: 13px; border-radius: 5px; }
 .f-check:hover { background: rgba(108, 145, 207, .08); }
 .f-check input { margin: 0; accent-color: var(--accent-text); }
 .f-check > span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.f-check-count { margin-left: auto; font-size: 11px; color: var(--muted); }
 .f-muted { margin: 4px; color: var(--muted); font-size: 12px; }
 .f-filter-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 

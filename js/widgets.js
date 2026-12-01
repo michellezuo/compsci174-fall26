@@ -15,7 +15,7 @@ import { notify } from "./desktop.js";
 import { openPostWindow } from "./postwindow.js";
 import { showInFinder } from "./finder.js";
 import { fileIcon } from "./icons.js";
-import { el, button, plural, byNewest, timeOf, fmtDate } from "./ui.js";
+import { el, button, plural, byNewest, timeOf, fmtDate, nameKey } from "./ui.js";
 
 let container = null;
 const waitingText = () => (status.state === "error" ? "Couldn't load posts." : "Loading…");
@@ -85,7 +85,7 @@ function activityWidget() {
     if (status.state !== "ready") { stats.replaceChildren(el("p", "w-empty", waitingText())); return; }
     const all = [...posts.values()];
     // Names, not verified people — same rule as the Contributors app.
-    const names = new Set(all.map((p) => String(p.author ?? "").trim().replace(/\s+/g, " ").toLowerCase()).filter(Boolean));
+    const names = new Set(all.map((p) => nameKey(p.author)).filter(Boolean));
     const likes = all.reduce((sum, p) => sum + (p.likes ?? 0), 0);
     stats.replaceChildren(
       stat("Posts", all.length),

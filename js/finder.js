@@ -62,7 +62,6 @@ const state = {
   scope: "all",
   query: "",
   kinds: new Set(),
-  authors: new Set(),       // normalized author keys
   date: "all",
   popularity: "any",
   types: new Set(),
@@ -106,7 +105,6 @@ function info(p) {
     const image = link && p.kind === "image" && looksLikeImage(link) ? link : null;
     c = {
       time: new Date(p.created_at).getTime() || 0,
-      authorKey: norm(String(p.author ?? "").trim()),
       text: norm([p.title, p.body, p.author, p.kind, kindLabel(p.kind)].join("\n")),
       link, image,
     };
@@ -163,7 +161,6 @@ function compute() {
   let list = base.filter((p) => {
     const c = info(p);
     if (state.kinds.size && !state.kinds.has(p.kind)) return false;
-    if (state.authors.size && !state.authors.has(c.authorKey)) return false;
     if (since && c.time < since) return false;
     if (state.types.size) {
       const has = { image: !!c.image, link: !!c.link && !c.image, text: !c.link };
@@ -182,7 +179,7 @@ function compute() {
 }
 
 function activeFilterCount() {
-  return state.kinds.size + state.authors.size + state.types.size
+  return state.kinds.size + state.types.size
     + (state.date !== "all") + (state.popularity !== "any");
 }
 
@@ -533,7 +530,6 @@ function renderChips() {
   const chips = [];
   if (state.query.trim()) chips.push(chip(`Search: “${state.query.trim()}”`, () => setQuery("")));
   for (const k of state.kinds) chips.push(chip(`Category: ${kindLabel(k)}`, () => { state.kinds.delete(k); changed(); }));
-  for (const a of state.authors) chips.push(chip(`Author: ${authorName(a)}`, () => { state.authors.delete(a); changed(); }));
   if (state.date !== "all") chips.push(chip(`Date: ${DATES.find((d) => d.id === state.date).label}`, () => { state.date = "all"; changed(); }));
   if (state.popularity !== "any") chips.push(chip(`Popularity: ${POPULARITY.find((d) => d.id === state.popularity).label}`, () => { state.popularity = "any"; changed(); }));
   for (const t of state.types) chips.push(chip(`Type: ${TYPES.find((d) => d.id === t).label}`, () => { state.types.delete(t); changed(); }));
@@ -561,36 +557,19 @@ function renderToolbar() {
 }
 
 // ---------- Filter panel ----------
-function authorList() {
-  const map = new Map();   // key -> { name, count }
-  for (const p of posts.values()) {
-    const key = info(p).authorKey;
-    if (!key) continue;
-    const entry = map.get(key) ?? { name: String(p.author).trim(), count: 0 };
-    entry.count++;
-    map.set(key, entry);
-  }
-  return [...map.entries()].sort((a, b) => collator.compare(a[1].name, b[1].name));
-}
-function authorName(key) {
-  for (const p of posts.values()) if (info(p).authorKey === key) return String(p.author).trim();
-  return key;
-}
-
-// Rebuilt only when the data changes (e.g. a new contributor); otherwise the
-// existing checkboxes are just synced, so keyboard focus is never lost.
+// Built once; after that the existing checkboxes are just synced, so
+// keyboard focus is never lost while you click through filters.
 let panelBuiltFor = null;
 function renderFilterPanel() {
-  const signature = JSON.stringify(authorList().map(([key, a]) => [key, a.count]));
-  if (panelBuiltFor === signature) return syncFilterPanel();
-  panelBuiltFor = signature;
+  if (panelBuiltFor) return syncFilterPanel();
+  panelBuiltFor = true;
 
   const section = (title, body) => {
     const fs = el("fieldset", "f-fieldset");
     fs.append(el("legend", null, title), body);
     return fs;
   };
-  const checkbox = (name, value, label, checked, onChange, extra) => {
+  const checkbox = (name, value, label, checked, onChange) => {
     const lab = el("label", "f-check");
     const input = document.createElement("input");
     input.type = "checkbox";
@@ -599,7 +578,6 @@ function renderFilterPanel() {
     input.checked = checked;
     input.addEventListener("change", () => onChange(input.checked));
     lab.append(input, el("span", null, label));
-    if (extra) lab.append(el("span", "f-check-count", extra));
     return lab;
   };
   const radio = (name, value, label, checked, onChange, hint) => {
@@ -618,13 +596,6 @@ function renderFilterPanel() {
 
   const kinds = el("div", "f-options");
   for (const k of KINDS) kinds.append(checkbox("kind", k.value, k.label, state.kinds.has(k.value), toggleIn(state.kinds, k.value)));
-
-  const authors = el("div", "f-options f-authors");
-  const list = authorList();
-  if (!list.length) authors.append(el("p", "f-muted", "No contributors yet."));
-  for (const [key, { name, count }] of list) {
-    authors.append(checkbox("author", key, name, state.authors.has(key), toggleIn(state.authors, key), String(count)));
-  }
 
   const dates = el("div", "f-options");
   for (const d of DATES) dates.append(radio("date", d.id, d.label, state.date === d.id, () => { state.date = d.id; changed(); }, d.hint));
@@ -651,7 +622,6 @@ function renderFilterPanel() {
     section("Date", dates),
     section("Popularity", pop),
     section("Content type", types),
-    section("Author", authors),
   );
 }
 
@@ -670,7 +640,6 @@ function syncFilterPanel() {
     const v = input.value;
     input.checked = {
       kind: () => state.kinds.has(v),
-      author: () => state.authors.has(v),
       type: () => state.types.has(v),
       date: () => state.date === v,
       popularity: () => state.popularity === v,
@@ -696,7 +665,6 @@ function setQuery(q) {
 }
 function clearFilters() {
   state.kinds.clear();
-  state.authors.clear();
   state.types.clear();
   state.date = "all";
   state.popularity = "any";

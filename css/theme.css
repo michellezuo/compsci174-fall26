@@ -62,6 +62,8 @@
 :root[data-theme="dark"] .avatar { color: #24242A; }
 :root[data-theme="dark"] .fv-gone { color: #e0b06a; }
 :root[data-theme="dark"] .ct-mine, :root[data-theme="dark"] .ct-fact.mine { color: #8fd0a7; }
-:root[data-theme="dark"] #status.error,
+:root[data-theme="dark"] .np-status.ok { color: #8fd0a7; }
+:root[data-theme="dark"] .np-error,
+:root[data-theme="dark"] .np-status.error,
 :root[data-theme="dark"] .pv-status.error,
 :root[data-theme="dark"] .pv-field-error { color: #f08a7e; }

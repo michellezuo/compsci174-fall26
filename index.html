@@ -156,7 +156,7 @@
         </div>
       </section>
 
-      <!-- New Post (the existing submission form) -->
+      <!-- New Post (js/newpost.js) -->
       <section class="window" id="win-newpost" data-app="newpost" role="dialog" aria-labelledby="win-newpost-title" hidden>
         <header class="titlebar">
           <div class="traffic">
@@ -166,35 +166,82 @@
           </div>
           <h2 class="title" id="win-newpost-title">New Post</h2>
         </header>
-        <div class="window-body">
-          <form id="post-form">
-            <p class="form-intro">Add your work to the wall.</p>
+        <div class="window-body np-body">
+          <form id="post-form" class="np" novalidate>
+            <header class="np-head">
+              <span class="np-head-icon" aria-hidden="true"></span>
+              <div>
+                <h3 class="np-heading">Create a New Post</h3>
+                <p class="np-sub">Share something you made this semester. No account needed.</p>
+              </div>
+            </header>
 
-            <label for="author">First name</label>
-            <input id="author" maxlength="30" required autocomplete="given-name" data-autofocus />
+            <p class="np-draft" id="np-draft" hidden>
+              Draft restored from your last visit.
+              <button type="button" class="np-linkbtn" id="np-discard">Discard draft</button>
+            </p>
 
-            <label for="kind">What is it?</label>
-            <!-- DATABASE: do not change the value="..." parts. The database only
-                 accepts these five values. You CAN change the visible words. -->
-            <select id="kind">
-              <option value="story">Story</option>
-              <option value="song">Song / video</option>
-              <option value="image">Image</option>
-              <option value="data">Data website</option>
-              <option value="other">Other</option>
-            </select>
+            <div class="np-field">
+              <div class="np-label-row">
+                <label for="author">First name</label>
+                <span class="np-count" id="author-count" aria-hidden="true"></span>
+              </div>
+              <input id="author" name="author" maxlength="30" autocomplete="given-name" placeholder="e.g. Maya" data-autofocus aria-describedby="author-error" />
+              <p class="np-error" id="author-error" hidden></p>
+            </div>
 
-            <label for="title">Title</label>
-            <input id="title" maxlength="100" required />
+            <fieldset class="np-field np-kinds">
+              <legend>Category</legend>
+              <!-- DATABASE: do not change the value="..." parts. The database only
+                   accepts these five values. You CAN change the visible words. -->
+              <div class="np-kind-grid">
+                <label class="np-kind"><input type="radio" name="kind" value="story" checked /><span class="np-kind-icon" data-kind="story"></span><span>Story</span></label>
+                <label class="np-kind"><input type="radio" name="kind" value="song" /><span class="np-kind-icon" data-kind="song"></span><span>Song / Video</span></label>
+                <label class="np-kind"><input type="radio" name="kind" value="image" /><span class="np-kind-icon" data-kind="image"></span><span>Image</span></label>
+                <label class="np-kind"><input type="radio" name="kind" value="data" /><span class="np-kind-icon" data-kind="data"></span><span>Data Website</span></label>
+                <label class="np-kind"><input type="radio" name="kind" value="other" /><span class="np-kind-icon" data-kind="other"></span><span>Other</span></label>
+              </div>
+            </fieldset>
 
-            <label for="body">Text (optional — an excerpt, a description…)</label>
-            <textarea id="body" maxlength="2000"></textarea>
+            <div class="np-field">
+              <div class="np-label-row">
+                <label for="title">Title</label>
+                <span class="np-count" id="title-count" aria-hidden="true"></span>
+              </div>
+              <input id="title" name="title" maxlength="100" placeholder="Give your work a name" aria-describedby="title-error" />
+              <p class="np-error" id="title-error" hidden></p>
+            </div>
 
-            <label for="link">Link (optional, must start with https://)</label>
-            <input id="link" type="url" maxlength="500" placeholder="https://…" />
+            <div class="np-field">
+              <div class="np-label-row">
+                <label for="body">Description <span class="np-optional">(optional)</span></label>
+                <div class="np-tabs" role="group" aria-label="Description view">
+                  <button type="button" class="np-tab" id="np-tab-write" aria-selected="true">Write</button>
+                  <button type="button" class="np-tab" id="np-tab-preview" aria-selected="false">Preview</button>
+                </div>
+              </div>
+              <textarea id="body" name="body" maxlength="2000" rows="6" placeholder="What did you make? Describe it or paste an excerpt. A blank line starts a new paragraph." aria-describedby="body-error body-count"></textarea>
+              <div class="np-preview" id="np-preview" aria-live="polite" hidden></div>
+              <div class="np-label-row np-under">
+                <p class="np-error" id="body-error" hidden></p>
+                <span class="np-count" id="body-count"></span>
+              </div>
+            </div>
 
-            <button type="submit">Post to the wall</button>
-            <div id="status" role="status"></div>
+            <div class="np-field">
+              <label for="link">Link <span class="np-optional">(optional)</span></label>
+              <input id="link" name="link" type="url" maxlength="500" placeholder="https://…" inputmode="url" aria-describedby="link-hint link-error" />
+              <p class="np-hint" id="link-hint"></p>
+              <p class="np-error" id="link-error" hidden></p>
+              <div class="np-link-preview" id="np-link-preview" hidden></div>
+            </div>
+
+            <footer class="np-actions">
+              <p id="status" class="np-status" role="status"></p>
+              <span class="np-saved" id="np-saved" aria-live="polite"></span>
+              <button type="button" class="np-cancel" id="np-cancel">Cancel</button>
+              <button type="submit" class="np-publish">Publish</button>
+            </footer>
           </form>
         </div>
       </section>
