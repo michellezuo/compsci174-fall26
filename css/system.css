@@ -21,7 +21,7 @@
   font-size: 12.5px;
   font-weight: 600;
   color: var(--on-accent);
-  background: var(--accent);
+  background: var(--accent-fill);
   border: 0;
   border-radius: 999px;
   cursor: pointer;
@@ -41,7 +41,6 @@
   overflow: hidden;
 }
 .widgets[hidden], .widget[hidden] { display: none; }
-body.hide-desktop-icons .widgets { right: 16px; }
 @media (max-width: 1099px) { .widgets { display: none; } }
 
 .widget {
@@ -97,7 +96,7 @@ body.hide-desktop-icons .widgets { right: 16px; }
   font-size: 13px;
   font-weight: 600;
   color: var(--on-accent);
-  background: var(--accent);
+  background: var(--accent-fill);
   border: 0;
   border-radius: 8px;
   cursor: pointer;
@@ -142,7 +141,7 @@ body.hide-desktop-icons .widgets { right: 16px; }
   box-shadow: 0 0 0 1px var(--line);
 }
 .st-wp-name { font-size: 12px; text-align: center; color: var(--ink-2); }
-.st-wallpapers input:checked + .st-wp .st-wp-swatch { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(108, 145, 207, .3); }
+.st-wallpapers input:checked + .st-wp .st-wp-swatch { border-color: var(--accent-text); box-shadow: 0 0 0 2px rgba(108, 145, 207, .3); }
 .st-wallpapers input:checked + .st-wp .st-wp-name { font-weight: 600; color: var(--ink); }
 .st-wallpapers input:focus-visible + .st-wp .st-wp-swatch { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -172,7 +171,7 @@ body.hide-desktop-icons .widgets { right: 16px; }
   box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
   transition: transform .15s;
 }
-.st-toggle input:checked { background: var(--accent); }
+.st-toggle input:checked { background: var(--accent-fill); }
 .st-toggle input:checked::after { transform: translateX(14px); }
 .st-toggle input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .st-toggle label { font-size: 13.5px; cursor: pointer; }
@@ -242,4 +241,11 @@ body.hide-desktop-icons .widgets { right: 16px; }
   .term { font-size: 12.5px; padding: 10px; }
   .term .term-input-line .term-prompt { font-size: 0; }   /* hide the long prompt text on phones… */
   .term .term-input-line .term-prompt::before { content: "%"; font-size: 12.5px; }   /* …show a short one */
+}
+
+/* Touch screens: the whole Terminal uses 16px so the block cursor lines up
+   with the (16px, no-zoom) input. */
+@media (pointer: coarse) {
+  .term { font-size: 16px; }
+  .term .term-input-line .term-prompt::before { font-size: 16px; }
 }

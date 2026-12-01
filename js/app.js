@@ -9,15 +9,17 @@ import { initContributors } from "./contributors.js";
 import { initFavoritesApp } from "./favoritesapp.js";
 import { initPhotos } from "./photos.js";
 import * as store from "./store.js";
+import { safeLink } from "./render.js";
 import { initWidgets, widgetsWillShow } from "./widgets.js";
 import { initSettings } from "./settings.js";
 import { initTerminal } from "./terminal.js";
 
-initDesktop({ startWithNewPost: !widgetsWillShow() });
+// New Post also opens at startup on wide screens, unless widgets use that space.
+initDesktop({ startWithNewPost: innerWidth >= 1100 && !widgetsWillShow() });
 initFinder({
   onLike: async (id, btn) => {
     const { ok, error } = await likePost(id, btn);
-    if (!ok && error) alert("Couldn't like: " + error.message);
+    if (!ok && error) notify(`Couldn't like that post: ${error.message ?? "please try again."}`);
   },
 });
 initPostWindows({ onLike: likePost });   // post windows show errors inline
@@ -39,7 +41,7 @@ if (!isConfigured) {
 async function loadPosts() {
   const { data, error } = await fetchPosts();
   if (error) {
-    store.setStatus("error", "Couldn't load posts: " + error.message);
+    store.setStatus("error", friendlyError(error, "load posts"));
     return;
   }
   store.replaceAll(data);
@@ -48,6 +50,14 @@ async function loadPosts() {
 // Likes always go through the database's like_post function (never a direct
 // update). The button is disabled while the request runs.
 // Resolves to { ok, error }; the caller decides how to show an error.
+// Plain-language error text for database / network problems.
+function friendlyError(error, action) {
+  const msg = String(error?.message ?? "");
+  if (!error) return `Couldn't ${action}: no response from the class database.`;
+  if (/fetch|network|load failed/i.test(msg)) return `Couldn't reach the class database to ${action}. Check your internet connection and try again.`;
+  return `Couldn't ${action}: ${msg.replace(/[.!?]?$/, ".")}`;
+}
+
 async function likePost(id, btn) {
   if (btn.disabled) return { ok: false };
   btn.disabled = true;
@@ -93,6 +103,19 @@ async function publish() {
     link:   document.getElementById("link").value.trim() || null,
   };
 
+  // Checks the browser's own form validation misses ("   " counts as filled
+  // in; type="url" accepts http: and even javascript: links).
+  const problem = !newPost.author ? ["author", "Please enter your first name."]
+    : !newPost.title ? ["title", "Please give your post a title."]
+    : newPost.link && !safeLink(newPost.link) ? ["link", "Links must be secure web addresses that start with https://"]
+    : null;
+  if (problem) {
+    statusEl.className = "error";
+    statusEl.textContent = problem[1];
+    document.getElementById(problem[0]).focus();
+    return;
+  }
+
   // Publish with an edit key (so you can edit/delete it later). If the
   // database hasn't been upgraded yet, create_post doesn't exist — nothing
   // was saved — so fall back to the original public insert.
@@ -107,7 +130,7 @@ async function publish() {
 
   if (error || !data) {
     statusEl.className = "error";
-    statusEl.textContent = "Didn't work: " + (error?.message ?? "no response from the database");
+    statusEl.textContent = friendlyError(error, "publish your post") + " Your post is still in the form.";
     return;
   }
   if (editable) {

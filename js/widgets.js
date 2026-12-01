@@ -18,6 +18,7 @@ import { fileIcon } from "./icons.js";
 import { el, button, plural, byNewest, timeOf, fmtDate } from "./ui.js";
 
 let container = null;
+const waitingText = () => (status.state === "error" ? "Couldn't load posts." : "Loading…");
 const parts = {};    // widget id -> { box, render() }
 
 // ---------- Individual widgets ----------
@@ -44,7 +45,7 @@ function recentWidget() {
   const render = () => {
     const recent = [...posts.values()].sort(byNewest).slice(0, 4);
     if (!recent.length) {
-      list.replaceChildren(el("li", "w-empty", status.state === "ready" ? "No posts yet." : "Loading…"));
+      list.replaceChildren(el("li", "w-empty", status.state === "ready" ? "No posts yet." : waitingText()));
       return;
     }
     list.replaceChildren(...recent.map((p) => {
@@ -81,7 +82,7 @@ function activityWidget() {
     return wrap;
   };
   const render = () => {
-    if (status.state !== "ready") { stats.replaceChildren(el("p", "w-empty", "Loading…")); return; }
+    if (status.state !== "ready") { stats.replaceChildren(el("p", "w-empty", waitingText())); return; }
     const all = [...posts.values()];
     // Names, not verified people — same rule as the Contributors app.
     const names = new Set(all.map((p) => String(p.author ?? "").trim().replace(/\s+/g, " ").toLowerCase()).filter(Boolean));
@@ -121,7 +122,16 @@ function layout() {
   }
   container.replaceChildren(...WIDGETS.filter((w) => parts[w.id]).map((w) => parts[w.id].box));
   container.hidden = !WIDGETS.some((w) => enabled[w.id]);
+  placeBesideIcons();
   renderAll();
+}
+
+// Sit just left of the desktop icons, however many columns they wrap into
+// (short screens wrap them into two) — or at the edge if icons are hidden.
+function placeBesideIcons() {
+  const icons = document.getElementById("desktop-icons");
+  const used = icons && getComputedStyle(icons).display !== "none" ? icons.offsetWidth + 14 : 0;
+  container.style.right = `${used + 16}px`;
 }
 function renderAll() {
   for (const { id } of WIDGETS) if (parts[id] && !parts[id].box.hidden) parts[id].render();
@@ -174,6 +184,7 @@ export function initWidgets() {
   layout();
 
   onPrefsChange(layout);
+  addEventListener("resize", placeBesideIcons);
   onPostsChange((change) => {
     renderAll();
     if (change.added && change.source === "realtime") queueNotification(change.id);

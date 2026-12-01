@@ -28,7 +28,7 @@
 }
 .app-search { flex: 1 1 180px; max-width: 280px; padding: 0 10px; }
 .app-select { padding: 0 6px; background: var(--white); }
-.app-search:focus, .app-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 145, 207, .25); }
+.app-search:focus, .app-select:focus { outline: none; border-color: var(--accent-text); box-shadow: 0 0 0 3px rgba(108, 145, 207, .25); }
 .app-count { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .app-body { padding: 16px; }
 .app-note {
@@ -59,9 +59,9 @@
   cursor: pointer;
 }
 .app-btn:hover { background: var(--window); }
-.app-btn.primary { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.app-btn.primary { color: var(--on-accent); background: var(--accent-fill); border-color: var(--accent-text); }
 .app-btn.primary:hover { filter: brightness(1.05); }
-.app-link { padding: 0; font: inherit; color: var(--accent); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.app-link { padding: 0; font: inherit; color: var(--accent-text); background: none; border: 0; text-decoration: underline; cursor: pointer; }
 
 .app-empty { padding: 48px 20px; text-align: center; color: var(--muted); }
 .app-empty-icon { display: inline-block; width: 52px; height: 52px; color: #b6b7c6; }

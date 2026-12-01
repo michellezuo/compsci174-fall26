@@ -2,7 +2,9 @@
 // Anything a person typed goes through textContent — never innerHTML.
 import { safeLink, looksLikeImage } from "./render.js";
 
-// DATABASE: keys are the stored category values; only labels may change.
+// DATABASE: the ONE list of category values for the whole site. The database
+// only accepts these five values — change the labels, never the values.
+// (index.html's New Post <select> must use the same values.)
 export const KINDS = [
   ["story", "Story"], ["song", "Song / Video"], ["image", "Image"], ["data", "Data Website"], ["other", "Other"],
 ];

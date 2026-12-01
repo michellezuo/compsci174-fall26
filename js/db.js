@@ -16,13 +16,25 @@ export const isConfigured = !SUPABASE_URL.startsWith("PASTE");
 
 const db = isConfigured ? createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-// Newest 200 posts.
-export function fetchPosts() {
-  return db
-    .from("posts")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(200);
+// All posts, newest first, fetched in pages of 1000 (Supabase's default
+// maximum per request). A class wall usually needs just one request.
+// Resolves to { data, error } like other Supabase calls.
+const PAGE_SIZE = 1000;
+const MAX_POSTS = 5000;   // safety cap
+export async function fetchPosts() {
+  const rows = [];
+  for (let from = 0; from < MAX_POSTS; from += PAGE_SIZE) {
+    const { data, error } = await db
+      .from("posts")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })        // stable order across pages
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) return { data: null, error };
+    rows.push(...data);
+    if (data.length < PAGE_SIZE) break;
+  }
+  return { data: rows, error: null };
 }
 
 // newPost = { author, kind, title, body, link }

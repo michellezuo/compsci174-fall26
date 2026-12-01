@@ -11,20 +11,13 @@
 import { posts, status, onPostsChange } from "./store.js";
 import { safeLink, looksLikeImage } from "./render.js";
 import { fileIcon, GLYPHS, KIND_COLORS } from "./icons.js";
-import { wm, launchApp } from "./desktop.js";
+import { wm, launchApp, runAction } from "./desktop.js";
 import { openPostWindow } from "./postwindow.js";
 import { isFavorite, toggleFavorite, favoriteIds, onFavoritesChange } from "./favorites.js";
 
-// DATABASE: these `value`s are what the database stores. Only labels may change.
-export const KINDS = [
-  { value: "story", label: "Story" },
-  { value: "song",  label: "Song / Video" },
-  { value: "image", label: "Image" },
-  { value: "data",  label: "Data Website" },
-  { value: "other", label: "Other" },
-];
-const KIND_LABEL = Object.fromEntries(KINDS.map((k) => [k.value, k.label]));
-const kindLabel = (kind) => KIND_LABEL[kind] ?? String(kind ?? "");
+// DATABASE category values live in ui.js (one list for the whole site).
+import { KINDS as KIND_PAIRS, kindLabel } from "./ui.js";
+const KINDS = KIND_PAIRS.map(([value, label]) => ({ value, label }));
 
 const SCOPES = [
   { id: "all",       label: "All Posts", glyph: "all" },
@@ -404,6 +397,11 @@ function emptyState({ terms }) {
   if (status.state === "loading") { box.append(el("h3", null, "Loading posts…")); return box; }
   if (status.state === "error") {
     box.append(el("h3", null, "Couldn't show posts"), el("p", null, status.message));
+    const retry = actionButton("Try again", () => runAction("refresh"));
+    retry.classList.add("primary");
+    const actions = el("div", "f-empty-actions");
+    actions.append(retry);
+    box.append(actions);
     return box;
   }
 

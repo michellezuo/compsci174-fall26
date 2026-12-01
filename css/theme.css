@@ -14,6 +14,8 @@
   --muted: #a3a3b1;
   --accent: #82a3dc;
   --on-accent: #FFFFFF;
+  --accent-text: #8fb0e6;
+  --accent-fill: #4a6fae;
 
   --line: rgba(255, 255, 255, .09);
   --shadow-window: 0 22px 60px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .35);

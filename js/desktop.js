@@ -6,8 +6,8 @@ import { WindowManager } from "./windows.js";
 import { getPrefs, setPref } from "./prefs.js";
 
 // ---------- App registry ----------
-// Apps either live in index.html (finder, newpost, help), register their own
-// window content with registerApp(), or get a "coming soon" placeholder.
+// Apps either live in index.html (finder, newpost, help) or register their
+// own window content with registerApp() from their module.
 export const APPS = [
   { id: "finder",       name: "Finder" },
   { id: "newpost",      name: "New Post" },
@@ -35,6 +35,14 @@ export const wm = new WindowManager({
 function defaultRect(appId) {
   const W = desktop.clientWidth, H = desktop.clientHeight;
   const iconsW = 120; // keep the right-hand icon column visible
+  const tablet = W < 1100;   // narrower screens: one main window at a time
+  if (appId === "finder" && tablet) {
+    return { x: 16, y: 12, width: W - iconsW - 32, height: H - 24 };
+  }
+  if (appId === "newpost" && tablet) {
+    const width = Math.min(420, W - iconsW - 32);
+    return { x: Math.max(16, (W - iconsW - width) / 2), y: 24, width, height: Math.min(640, H - 48) };
+  }
   if (appId === "finder") {
     const width = Math.max(480, Math.min(1000, W - iconsW - 410));  // leave room for New Post
     return { x: 24, y: 16, width, height: Math.min(660, H - 32) };
@@ -61,13 +69,6 @@ export function runAction(action) {
   actions[name]?.(arg);
 }
 
-/**
- * Open any window by id — e.g. later, one window per post:
- *   openWindow("post:17", { appId: "finder", title: "My post", content: node })
- * Opening an id that's already open just focuses it.
- */
-export function openWindow(id, opts) { return wm.open(id, opts); }
-
 // ---------- Launching apps (icons, Dock, menus) ----------
 // Re-use what's already open instead of creating duplicates:
 //  • no windows yet          → open the app's main window
@@ -76,13 +77,14 @@ export function openWindow(id, opts) { return wm.open(id, opts); }
 //  • only minimized windows  → restore the most recently minimized one
 export function launchApp(appId) {
   const wins = wm.windowsOf(appId);
-  if (wins.length === 0) return openMainWindow(appId);
-
   const visible = wins.filter((w) => !w.minimized);
   const minimized = wins.filter((w) => w.minimized).sort((a, b) => b.minimizedAt - a.minimizedAt);
-  if (visible.length && wm.focused?.appId === appId && minimized.length) return wm.restore(minimized[0].id);
-  if (visible.length) return wm.focus(visible[0].id);
-  return wm.restore(minimized[0].id);
+  if (wins.length === 0) openMainWindow(appId);
+  else if (visible.length && wm.focused?.appId === appId && minimized.length) wm.restore(minimized[0].id);
+  else if (visible.length) wm.focus(visible[0].id);
+  else wm.restore(minimized[0].id);
+  // Keyboard focus follows: the app you opened is where you type next.
+  if (wm.focusedId) wm.focusContent(wm.focusedId);
 }
 
 function openMainWindow(appId) {
@@ -93,18 +95,7 @@ function openMainWindow(appId) {
     const spec = registered[appId];
     return wm.open(appId, { appId, title: spec.title ?? app.name, content: spec.build(), className: spec.className, rect });
   }
-  if (app.placeholder) {
-    return wm.open(appId, { appId, title: app.name, content: placeholderContent(app), className: "placeholder", rect });
-  }
   return wm.open(appId, { rect });   // finder / newpost / help live in index.html
-}
-
-function placeholderContent(app) {
-  const frag = document.getElementById("placeholder-content").content.cloneNode(true);
-  frag.querySelector(".placeholder-icon").innerHTML = ICONS[app.id];   // fixed SVG string
-  frag.querySelector(".placeholder-name").textContent = app.name;
-  frag.querySelector(".placeholder-text").textContent = app.placeholder;
-  return frag;
 }
 
 // ---------- Notifications (top-right toast) ----------
@@ -242,17 +233,38 @@ function initMenus() {
     openMenu.nextElementSibling.hidden = true;
     openMenu = null;
   };
-  const show = (trigger) => {
+  const show = (trigger, focusItem) => {
     close();
     trigger.setAttribute("aria-expanded", "true");
     trigger.nextElementSibling.hidden = false;
     openMenu = trigger;
+    if (focusItem) items(trigger).at(focusItem === "last" ? -1 : 0)?.focus();
   };
+  const items = (trigger) => [...trigger.nextElementSibling.querySelectorAll("[role=menuitem]")];
+  const visibleTriggers = () => triggers.filter((t) => t.offsetParent !== null);
+  const sibling = (t, step) => { const v = visibleTriggers(); return v[(v.indexOf(t) + step + v.length) % v.length]; };
 
   for (const t of triggers) {
     t.addEventListener("click", () => (openMenu === t ? close() : show(t)));
     // Like a real menu bar: once one menu is open, hovering switches menus.
     t.addEventListener("pointerenter", () => { if (openMenu && openMenu !== t) show(t); });
+    // Keyboard: ↓/Enter/Space open the menu on its first item, ↑ on its last.
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); show(t, "first"); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); show(t, "last"); }
+      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); sibling(t, e.key === "ArrowRight" ? 1 : -1).focus(); }
+    });
+    // Inside an open menu: ↑/↓ move, ←/→ switch menus, Home/End, Tab closes.
+    t.nextElementSibling.addEventListener("keydown", (e) => {
+      const list = items(t);
+      const i = list.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+      else if (e.key === "Home") { e.preventDefault(); list[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); list.at(-1).focus(); }
+      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); show(sibling(t, e.key === "ArrowRight" ? 1 : -1), "first"); }
+      else if (e.key === "Tab") close();
+    });
   }
   document.querySelectorAll(".menu-list [data-action]").forEach((item) => {
     item.addEventListener("click", () => { close(); runAction(item.dataset.action); });

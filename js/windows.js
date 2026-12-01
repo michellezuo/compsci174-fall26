@@ -129,11 +129,13 @@ export class WindowManager {
     const win = this.windows.get(id);
     if (!win || !win.open) return;
     const wasVisible = !win.minimized && !win.el.hidden;
+    const hadFocus = win.el.contains(document.activeElement);
     win.open = false;
     win.minimized = false;
     win.el.classList.remove("focused");
     win.el.classList.add("leaving");      // ignore clicks while it animates away
     if (this.focusedId === id) this.#focusTopmost(); else this.onChange();
+    if (hadFocus) this.#handOffKeyboardFocus();
 
     const finished = !wasVisible || await play(win, [
       { opacity: 1, transform: "none" },
@@ -151,11 +153,13 @@ export class WindowManager {
   async minimize(id) {
     const win = this.windows.get(id);
     if (!win || !win.open || win.minimized) return;
+    const hadFocus = win.el.contains(document.activeElement);
     win.minimized = true;
     win.minimizedAt = performance.now();
     win.el.classList.remove("focused");
     win.el.classList.add("leaving");
     if (this.focusedId === id) this.#focusTopmost(); else this.onChange();
+    if (hadFocus) this.#handOffKeyboardFocus();
 
     const { dx, dy } = this.#offsetToDock(win);
     const finished = await play(win, [
@@ -212,6 +216,25 @@ export class WindowManager {
       for (const w of this.windows.values()) w.el.classList.toggle("focused", w.id === id);
     }
     this.onChange();
+  }
+
+  /**
+   * Move keyboard focus into a window (for keyboard and screen-reader users).
+   * Uses an element marked [data-autofocus] if the app has one, otherwise
+   * the window itself (it's labelled by its title, so it gets announced).
+   */
+  focusContent(id) {
+    const win = this.windows.get(id);
+    if (!win?.open || win.minimized || win.el.contains(document.activeElement)) return;
+    (win.el.querySelector("[data-autofocus]") ?? win.el).focus({ preventScroll: true });
+  }
+
+  // After the focused window closes/minimizes, focus goes to the next window
+  // (or the Dock) instead of being lost on the page.
+  #handOffKeyboardFocus() {
+    const next = this.focused;
+    if (next) next.el.focus({ preventScroll: true });
+    else document.querySelector(".dock-btn")?.focus({ preventScroll: true });
   }
 
   get(id) { return this.windows.get(id) ?? null; }

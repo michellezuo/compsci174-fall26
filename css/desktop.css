@@ -9,9 +9,11 @@
   --window: #F5F5F7;         /* window background */
   --white: #FFFFFF;
   --ink: #24242A;            /* main text */
-  --muted: #777783;          /* secondary text */
+  --muted: #696975;          /* secondary text (darkened from #777783 for 4.5:1 contrast) */
   --accent: #6C91CF;         /* buttons, links, selection */
   --on-accent: #FFFFFF;      /* text on accent-colored buttons */
+  --accent-text: #4a6fae;    /* accent used as TEXT (4.5:1+ on light surfaces) */
+  --accent-fill: #4a6fae;    /* accent behind white text (buttons, badges) */
 
   /* Supporting surfaces (dark versions live in css/theme.css) */
   --field-border: #cfd0de;
@@ -140,7 +142,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   cursor: default;
 }
 .menu-list button:hover, .menu-list button:focus-visible {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
   outline: none;
 }
@@ -197,7 +199,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   border-radius: 13px;
   filter: drop-shadow(0 3px 5px rgba(36, 36, 42, .28));
 }
-.icon-img svg, .dock-icon svg, .placeholder-icon svg { width: 100%; height: 100%; display: block; }
+.icon-img svg, .dock-icon svg { width: 100%; height: 100%; display: block; }
 .icon-label {
   font-size: 12px;
   font-weight: 600;
@@ -208,7 +210,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   white-space: nowrap;
 }
 .desktop-icon.selected .icon-img { background: rgba(36, 36, 42, .18); outline: 2px solid rgba(255, 255, 255, .55); outline-offset: 2px; }
-.desktop-icon.selected .icon-label { background: var(--accent); text-shadow: none; }
+.desktop-icon.selected .icon-label { background: var(--accent-fill); text-shadow: none; }
 
 /* ---------- 6. Windows ---------- */
 .window {
@@ -314,17 +316,6 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 .window:not(.focused) .traffic:hover .tl.min   { background: #f5bf4f; }
 .window:not(.focused) .traffic:hover .tl.max   { background: #62c554; }
 
-.window-toolbar {
-  flex: none;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 14px;
-  font-size: 12px;
-  color: var(--muted);
-  background: var(--white);
-  border-bottom: 1px solid var(--line);
-}
 .window-body {
   flex: 1;
   min-height: 0;
@@ -516,3 +507,8 @@ html.reduce-motion .dock-item:has(+ .dock-item:hover) { transform: none; }
 
 /* Settings → Desktop → "Show desktop icons" */
 body.hide-desktop-icons .desktop-icons { display: none; }
+
+/* Touch screens: 16px text in fields so phones don't zoom the page on focus. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px !important; }
+}

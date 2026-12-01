@@ -49,8 +49,6 @@ export const ICONS = {
     </g>
     <circle cx="32" cy="32" r="6" fill="#8d8ea0"/>`),
 
-  help: tile("#6C91CF", `
-    <text x="32" y="44" text-anchor="middle" font-size="34" font-weight="700" fill="#fff" font-family="Georgia, serif">?</text>`),
 
   // Small menu bar glyphs
   logo: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 9C8 5 5 3 2 3c0 4 2 6 6 6zM8 8c0-3 2-5 6-5 0 3-2 5-6 5z" fill="currentColor"/></svg>`,

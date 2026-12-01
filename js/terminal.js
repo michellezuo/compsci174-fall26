@@ -251,6 +251,7 @@ function build() {
   const field = el("span", "term-field");
   const input = document.createElement("input");
   input.className = "term-input";
+  input.dataset.autofocus = "";
   input.autocomplete = "off";
   input.spellcheck = false;
   input.setAttribute("autocapitalize", "off");

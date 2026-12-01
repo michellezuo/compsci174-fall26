@@ -16,6 +16,7 @@ import { el, button, fmtDate, plural, timeOf, byNewest, imageUrlFor, emptyState 
 let view = null;      // { root, body, count, lightbox }
 let photos = [];      // current list, newest first
 let lightboxIndex = -1;
+let shownSignature = "";   // what the grid currently shows (skip redraws for likes etc.)
 
 function build() {
   const root = el("div", "ph");
@@ -31,6 +32,7 @@ function build() {
   });
 
   view = { root, body, count, lightbox: null };
+  shownSignature = "";
   render();
   return root;
 }
@@ -91,6 +93,15 @@ function render() {
     closeLightbox();
     return;
   }
+
+  // Likes and other unrelated changes don't alter the gallery: keep the
+  // existing tiles (and their loaded images) instead of rebuilding them.
+  const signature = photos.map((p) => `${p.id}|${p.title}|${p.author}|${p.link}`).join("|") + `#${notEmbeddable}`;
+  if (signature === shownSignature && body.querySelector(".ph-grid")) {
+    if (view.lightbox) showInLightbox(photos.findIndex((p) => p.id === view.lightbox.postId), false);
+    return;
+  }
+  shownSignature = signature;
 
   const grid = el("div", "ph-grid");
   photos.forEach((p, i) => grid.append(tile(p, i)));

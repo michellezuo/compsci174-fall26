@@ -155,12 +155,13 @@ const profiles = new Map();   // key -> { root }
 
 export function openProfile(key) {
   const winId = `contributor:${key}`;
-  if (wm.get(winId)) { wm.open(winId); return; }
+  if (wm.get(winId)) { wm.open(winId); wm.focusContent(winId); return; }
   const g = buildGroups().get(key);
   const root = el("div", "ct-profile");
   profiles.set(key, { root });
   renderProfile(key);
   wm.open(winId, { appId: "contributors", title: g?.name ?? key, content: root, className: "app-scroll", rect: { width: 560, height: 600 } });
+  wm.focusContent(winId);
 }
 
 function postRow(p) {

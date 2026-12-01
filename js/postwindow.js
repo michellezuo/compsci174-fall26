@@ -20,12 +20,8 @@ import { updatePostRpc, deletePostRpc, isMissingFunction } from "./db.js";
 import { getEditKey, saveEditKey, forgetEditKey, looksLikeEditKey, editingAvailable } from "./ownership.js";
 import { isFavorite, toggleFavorite, onFavoritesChange } from "./favorites.js";
 
-// DATABASE: keys are the stored category values; only labels may change.
-const KINDS = [
-  ["story", "Story"], ["song", "Song / Video"], ["image", "Image"], ["data", "Data Website"], ["other", "Other"],
-];
+import { KINDS, kindLabel } from "./ui.js";   // DATABASE category values live in ui.js
 const KIND_LABEL = Object.fromEntries(KINDS);
-const kindLabel = (k) => KIND_LABEL[k] ?? String(k ?? "");
 const LIMITS = { title: 100, body: 2000, link: 500 };
 
 const open = new Map();   // post id -> { winId, refs }
@@ -505,6 +501,7 @@ export function openPostWindow(postId) {
   const existing = open.get(postId);
   if (existing && wm.get(winId)) {
     wm.open(winId);           // focus / restore — no duplicate
+    wm.focusContent(winId);
     return wm.get(winId);
   }
   const post = posts.get(postId);
@@ -512,13 +509,15 @@ export function openPostWindow(postId) {
 
   const refs = build(post);
   open.set(postId, { winId, refs });
-  return wm.open(winId, {
+  wm.open(winId, {
     appId: "finder",
     title: post.title ?? "Post",
     content: refs.root,
     className: "pv-body-scroll",
     rect: { width: 580, height: 640 },
   });
+  wm.focusContent(winId);     // keyboard users land in the new window
+  return wm.get(winId);
 }
 
 export function initPostWindows({ onLike }) {
