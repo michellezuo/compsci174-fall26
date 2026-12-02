@@ -382,10 +382,12 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 .dock-btn:active .dock-icon { filter: drop-shadow(0 3px 4px rgba(36, 36, 42, .25)) brightness(.8); }
 
 /* Subtle magnification of the hovered icon and its neighbours. */
-@media (hover: hover) {
-  .dock-item:hover { transform: scale(1.3) translateY(-6px); }
+/* "any-hover" (not "hover"): touchscreen laptops often report touch as the
+   main pointer even with a trackpad or mouse attached. */
+@media (any-hover: hover) {
+  .dock-item:hover { transform: scale(1.2) translateY(-5px); }
   .dock-item:hover + .dock-item,
-  .dock-item:has(+ .dock-item:hover) { transform: scale(1.12) translateY(-2px); }
+  .dock-item:has(+ .dock-item:hover) { transform: scale(1.07) translateY(-2px); }
 }
 
 /* Name tooltip above the icon. */
@@ -402,7 +404,7 @@ body.no-overlay .wallpaper::after { opacity: 0; }
   box-shadow: var(--shadow-soft);
   opacity: 0;
   pointer-events: none;
-  transform: scale(.77);     /* cancels most of the hover scale */
+  transform: scale(.83);     /* cancels the hover scale so the label stays normal size */
   transition: opacity .12s;
 }
 .dock-item:hover .dock-label,
