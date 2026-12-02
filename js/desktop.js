@@ -146,7 +146,7 @@ function buildDesktopIcons() {
     btn.addEventListener("click", (e) => {
       selectIcon(btn);
       // Touch screens have no double-click: a single tap opens.
-      if (e.pointerType === "touch" || matchMedia("(hover: none)").matches) launchApp(app.id);
+      if (e.pointerType === "touch" || e.pointerType === "pen") launchApp(app.id);
     });
     btn.addEventListener("dblclick", () => launchApp(app.id));
     btn.addEventListener("keydown", (e) => {
@@ -299,7 +299,17 @@ function initOverlay() {
 }
 
 // ---------- Start ----------
+// Hover effects (like the Dock's magnify) are switched on by actually seeing a
+// mouse or trackpad move, and off again after a finger tap. Browsers' own
+// "can this device hover?" answer is wrong on some touchscreen laptops.
+function trackPointerKind() {
+  const root = document.documentElement;
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") root.classList.add("has-mouse"); }, { passive: true });
+  addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") root.classList.remove("has-mouse"); }, { passive: true });
+}
+
 export function initDesktop({ startWithNewPost = true } = {}) {
+  trackPointerKind();
   // Static menu bar glyphs (fixed strings).
   document.querySelector(".menu-logo .glyph").innerHTML = ICONS.logo;
   document.getElementById("wifi").innerHTML = ICONS.wifi;

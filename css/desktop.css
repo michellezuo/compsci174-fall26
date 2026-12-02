@@ -382,13 +382,12 @@ body.no-overlay .wallpaper::after { opacity: 0; }
 .dock-btn:active .dock-icon { filter: drop-shadow(0 3px 4px rgba(36, 36, 42, .25)) brightness(.8); }
 
 /* Subtle magnification of the hovered icon and its neighbours. */
-/* "any-hover" (not "hover"): touchscreen laptops often report touch as the
-   main pointer even with a trackpad or mouse attached. */
-@media (any-hover: hover) {
-  .dock-item:hover { transform: scale(1.2) translateY(-5px); }
-  .dock-item:hover + .dock-item,
-  .dock-item:has(+ .dock-item:hover) { transform: scale(1.07) translateY(-2px); }
-}
+/* Only while a real mouse/trackpad is in use. js/desktop.js adds .has-mouse
+   when one actually moves — some Windows touchscreen laptops make Chrome
+   report "no hover" even with a trackpad, so the CSS (hover) query can't be trusted. */
+html.has-mouse .dock-item:hover { transform: scale(1.2) translateY(-5px); }
+html.has-mouse .dock-item:hover + .dock-item,
+html.has-mouse .dock-item:has(+ .dock-item:hover) { transform: scale(1.07) translateY(-2px); }
 
 /* Name tooltip above the icon. */
 .dock-label {
